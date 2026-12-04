@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>양산형 게임 천국 | Ad-Game Arcade</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand" id="homeBtn" role="button" tabindex="0" title="로비로 돌아가기">
+        <span class="brand-badge">VIP 999</span>
+        <div>
+          <h1 class="brand-title">양산형 게임 천국</h1>
+          <p class="brand-sub">AD-GAME ARCADE · 4-IN-1</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="fake-ticker" id="fakeTicker">🔥 [공지] 신규 유저 777연차 무료 지급 중 (진짜 무료)</div>
+        <button class="icon-btn" id="soundToggle" title="효과음 켜기/끄기">🔊 소리 ON</button>
+        <button class="icon-btn hidden" id="backToHubBtn">🏠 로비</button>
+      </div>
+    </header>
+
+    <!-- Hub View -->
+    <main id="hubView" class="hub-view">
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="pill-row">
+            <span class="pill pill-hot">🔥 광고에서 본 그 게임들</span>
+            <span class="pill pill-gold">💎 과금 유도 0원</span>
+            <span class="pill pill-cyan">⚡ 설치 없이 바로 플레이</span>
+          </div>
+          <h2>SNS 광고에서 맨날 보던<br />그 4가지 게임, 직접 구현했습니다</h2>
+          <p>
+            게이트 통과해서 병사 불리기, 숫자 낮은 몬스터부터 타워 먹기, 탕탕 웨이브 생존,
+            그리고 전투력 999만 방치형까지. 광고와 100% 동일한 플레이를 즐겨보세요.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-label">내 총 전투력</span>
+            <span class="stat-val" id="hubPower">1,000</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">플레이 가능 게임</span>
+            <span class="stat-val">4종</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-grid">
+        <!-- Card 1 -->
+        <article class="game-card card-blue" data-game="gateRunner">
+          <div class="card-ribbon">인기 1위</div>
+          <div class="card-icon">🏃‍♂️×2</div>
+          <h3>게이트 러너</h3>
+          <p class="card-desc">
+            파란 게이트(×2, +15)를 쏴서 병사를 불리고 몰려오는 적 웨이브와 보스를 쓸어버리세요.
+          </p>
+          <div class="card-meta">
+            <span>조작: 마우스 / 터치 / ←→</span>
+            <span class="card-score" id="score-gateRunner">최고: Stage 1</span>
+          </div>
+          <button class="play-btn">지금 플레이 ▶</button>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="game-card card-purple" data-game="towerMath">
+          <div class="card-ribbon">두뇌(?) 퍼즐</div>
+          <div class="card-icon">🏰⚔️</div>
+          <h3>타워 숫자 먹기</h3>
+          <p class="card-desc">
+            내 숫자보다 작은 몬스터 방부터 클릭해 전투력을 흡수하고 최종 드래곤을 처치하세요.
+          </p>
+          <div class="card-meta">
+            <span>조작: 클릭 / 터치</span>
+            <span class="card-score" id="score-towerMath">최고: Stage 1</span>
+          </div>
+          <button class="play-btn">지금 플레이 ▶</button>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="game-card card-green" data-game="miniSurvivor">
+          <div class="card-ribbon">중독성 주의</div>
+          <div class="card-icon">🔫⚡</div>
+          <h3>탕탕 웨이브</h3>
+          <p class="card-desc">
+            사방에서 몰려오는 적을 자동 사격으로 물리치고 보석을 먹어 스킬을 조합하세요.
+          </p>
+          <div class="card-meta">
+            <span>조작: WASD / 방향키 / 드래그</span>
+            <span class="card-score" id="score-miniSurvivor">최고: 0초</span>
+          </div>
+          <button class="play-btn">지금 플레이 ▶</button>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="game-card card-gold" data-game="idleVip">
+          <div class="card-ribbon">쿠폰: VIP777</div>
+          <div class="card-icon">👑💥</div>
+          <h3>전투력 999만 방치형</h3>
+          <p class="card-desc">
+            화려한 크리티컬, 끝없는 빨간 점 알림, 10연차 신화 뽑기로 전투력을 인플레이션 시키세요.
+          </p>
+          <div class="card-meta">
+            <span>조작: 방치 + 광클 + 뽑기</span>
+            <span class="card-score" id="score-idleVip">전투력: 100</span>
+          </div>
+          <button class="play-btn">지금 플레이 ▶</button>
+        </article>
+      </section>
+    </main>
+
+    <!-- Active Game Container -->
+    <main id="gameView" class="game-view hidden">
+      <div class="game-header">
+        <div>
+          <h2 id="activeGameTitle">게임 이름</h2>
+          <p id="activeGameHint" class="game-hint">조작 안내</p>
+        </div>
+        <div class="game-header-btns">
+          <button class="small-btn" id="restartGameBtn">🔄 다시 시작</button>
+          <button class="small-btn btn-secondary" id="exitGameBtn">✕ 나가기</button>
+        </div>
+      </div>
+      <div id="gameStage" class="game-stage"></div>
+    </main>
+
+    <footer class="footer">
+      <span>Made for fun · Ad-Game Arcade</span>
+      <span>GitHub: <a href="https://github.com/hiJiwho/ad-game-arcade" target="_blank" rel="noopener">hiJiwho/ad-game-arcade</a></span>
+    </footer>
+  </div>
+
+  <script src="js/sfx.js"></script>
+  <script src="js/games/gateRunner.js"></script>
+  <script src="js/games/towerMath.js"></script>
+  <script src="js/games/miniSurvivor.js"></script>
+  <script src="js/games/idleVip.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
