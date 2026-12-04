@@ -1,21 +1,51 @@
-// Arcade Hub Router & Score Manager
+// Arcade Hub Router & Score Manager (10-in-1 3D Edition)
 window.Arcade = (() => {
-  const STORAGE_KEY = 'ad_game_arcade_scores_v1';
+  const STORAGE_KEY = 'ad_game_arcade_scores_v2';
   const GAMES = {
     gateRunner: {
-      title: '🏃‍♂️ 게이트 러너 (Gate Runner)',
-      hint: '마우스/터치 드래그 또는 ← → 키로 이동하세요. 파란 게이트를 쏴서 숫자를 키울 수도 있어요!',
-      mount: () => window.GateRunnerGame
+      title: '🏃‍♂️ 3D 게이트 러너 (Gate Runner 3D)',
+      hint: '마우스·터치 드래그 또는 ← → 키로 이동하세요. 파란/빨간 게이트를 쏴서 숫자를 키울 수 있어요!',
+      mount: () => window.GateRunner3DGame
+    },
+    cube2048: {
+      title: '🧊 3D 숫자 큐브 2048 (Chain Cube 3D)',
+      hint: '마우스·터치로 좌우 조준 후 클릭/떼기로 발사! 같은 숫자 큐브끼리 부딪히면 합체됩니다.',
+      mount: () => window.Cube20483DGame
+    },
+    sandBlocks: {
+      title: '🏖️ 모래 블록 (Sandtris)',
+      hint: '← → 이동, ↑ 회전, ↓ 빠르게 내리기! 같은 색 모래를 왼쪽 벽에서 오른쪽 벽까지 연결하면 폭파됩니다.',
+      mount: () => window.SandBlocksGame
+    },
+    blockBlast: {
+      title: '🧩 블록 블라스트 (Block Blast)',
+      hint: '아래 3개 블록 중 하나를 고르거나 드래그해서 8×8 보드에 놓으세요. 가로·세로 한 줄을 채우면 클리어!',
+      mount: () => window.BlockBlastGame
+    },
+    miniSurvivor: {
+      title: '🔫 3D 탕탕 웨이브 (Mini Survivor 3D)',
+      hint: 'WASD / 방향키 / 마우스·터치 드래그로 3D 아레나를 이동하세요. 사격은 자동입니다!',
+      mount: () => window.MiniSurvivor3DGame
     },
     towerMath: {
       title: '🏰 타워 숫자 먹기 (Hero Tower Math)',
       hint: '내 전투력보다 낮은 몬스터나 버프 방을 클릭해서 점점 강해지세요!',
       mount: () => window.TowerMathGame
     },
-    miniSurvivor: {
-      title: '🔫 탕탕 웨이브 (Mini Survivor)',
-      hint: 'WASD / 방향키 / 마우스·터치 드래그로 이동하세요. 사격은 자동입니다!',
-      mount: () => window.MiniSurvivorGame
+    fruitMerge: {
+      title: '🍉 수박 머지 (Suika Drop)',
+      hint: '마우스/터치로 위치를 맞추고 클릭해 과일을 떨어뜨리세요. 같은 과일끼리 합쳐져 수박까지 진화합니다!',
+      mount: () => window.FruitMergeGame
+    },
+    screwSort: {
+      title: '🔩 너트 컬러 정렬 (Nut Sort)',
+      hint: '볼트를 클릭해 맨 위 너트를 집고, 빈 볼트나 같은 색 너트 위로 옮겨 색깔을 통일하세요!',
+      mount: () => window.ScrewSortGame
+    },
+    parkingJam: {
+      title: '🚗 주차장 탈출 잼 (Parking Jam)',
+      hint: '차량을 클릭하거나 앞뒤로 밀어서 장애물 없이 주차장 밖으로 빼내세요!',
+      mount: () => window.ParkingJamGame
     },
     idleVip: {
       title: '👑 전투력 999만 방치형 (Idle VIP 999)',
@@ -35,16 +65,20 @@ window.Arcade = (() => {
     } catch (_) {}
     return {
       gateRunner: 1,
-      towerMath: 1,
+      cube2048: 0,
+      sandBlocks: 0,
+      blockBlast: 0,
       miniSurvivor: 0,
+      towerMath: 1,
+      fruitMerge: 0,
+      screwSort: 1,
+      parkingJam: 1,
       idleVip: 100
     };
   }
 
   function saveScores() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(scores)); } catch (_) {}
     renderHubScores();
   }
 
@@ -67,20 +101,34 @@ window.Arcade = (() => {
   }
 
   function renderHubScores() {
-    const gr = document.getElementById('score-gateRunner');
-    const tm = document.getElementById('score-towerMath');
-    const ms = document.getElementById('score-miniSurvivor');
-    const iv = document.getElementById('score-idleVip');
+    const map = {
+      gateRunner: `최고: Stage ${scores.gateRunner || 1}`,
+      cube2048: `최고: ${formatKoreanNum(scores.cube2048 || 0)}점`,
+      sandBlocks: `최고: ${formatKoreanNum(scores.sandBlocks || 0)}점`,
+      blockBlast: `최고: ${formatKoreanNum(scores.blockBlast || 0)}점`,
+      miniSurvivor: `최고: ${scores.miniSurvivor || 0}초`,
+      towerMath: `최고: Stage ${scores.towerMath || 1}`,
+      fruitMerge: `최고: ${formatKoreanNum(scores.fruitMerge || 0)}점`,
+      screwSort: `최고: Stage ${scores.screwSort || 1}`,
+      parkingJam: `최고: Stage ${scores.parkingJam || 1}`,
+      idleVip: `전투력: ${formatKoreanNum(scores.idleVip || 100)}`
+    };
+    Object.entries(map).forEach(([k, txt]) => {
+      const el = document.getElementById(`score-${k}`);
+      if (el) el.textContent = txt;
+    });
     const hp = document.getElementById('hubPower');
-    if (gr) gr.textContent = `최고: Stage ${scores.gateRunner || 1}`;
-    if (tm) tm.textContent = `최고: Stage ${scores.towerMath || 1}`;
-    if (ms) ms.textContent = `최고: ${scores.miniSurvivor || 0}초`;
-    if (iv) iv.textContent = `전투력: ${formatKoreanNum(scores.idleVip || 100)}`;
     if (hp) {
       const total =
         (scores.gateRunner || 1) * 500 +
-        (scores.towerMath || 1) * 800 +
+        (scores.cube2048 || 0) * 2 +
+        (scores.sandBlocks || 0) * 3 +
+        (scores.blockBlast || 0) * 5 +
         (scores.miniSurvivor || 0) * 50 +
+        (scores.towerMath || 1) * 600 +
+        (scores.fruitMerge || 0) * 2 +
+        (scores.screwSort || 1) * 400 +
+        (scores.parkingJam || 1) * 400 +
         (scores.idleVip || 100);
       hp.textContent = formatKoreanNum(total);
     }
@@ -126,10 +174,10 @@ window.Arcade = (() => {
 
   function initTicker() {
     const msgs = [
-      '🔥 [공지] 신규 유저 777연차 무료 지급 중 (진짜 무료)',
+      '🔥 [속보] 모래 블록 · 블록 블라스트 · 3D 큐브 2048 신규 오픈!',
+      '🧊 [업데이트] Three.js 3D WebGL 엔진 적용 완료 (설치 없음)',
       '⚡ [축하] hiJiwho님이 신화 등급 [전설의 양산검]을 획득했습니다!',
-      '💎 [이벤트] 지금 접속하면 VIP 999 즉시 승급 (과금 0원)',
-      '🐉 [속보] 99%가 3스테이지에서 실패한다는 그 타워 퍼즐!'
+      '🏖️ [팁] 모래 블록은 같은 색을 왼쪽 끝에서 오른쪽 끝까지 이으면 폭파됩니다!'
     ];
     let idx = 0;
     const el = document.getElementById('fakeTicker');
@@ -147,6 +195,17 @@ window.Arcade = (() => {
       card.addEventListener('click', () => openGame(card.dataset.game));
     });
 
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.cat;
+        document.querySelectorAll('.game-card').forEach((c) => {
+          c.classList.toggle('hidden', cat !== 'all' && c.dataset.cat !== cat);
+        });
+      });
+    });
+
     document.getElementById('homeBtn').addEventListener('click', goHub);
     document.getElementById('backToHubBtn').addEventListener('click', goHub);
     document.getElementById('exitGameBtn').addEventListener('click', goHub);
@@ -161,11 +220,5 @@ window.Arcade = (() => {
     });
   });
 
-  return {
-    updateScore,
-    setIdlePower,
-    formatKoreanNum,
-    openGame,
-    goHub
-  };
+  return { updateScore, setIdlePower, formatKoreanNum, openGame, goHub };
 })();
