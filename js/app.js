@@ -1,6 +1,6 @@
-// Arcade Hub Router & Score Manager (10-in-1 3D Edition)
+// Arcade Hub Router & Score Manager (16-in-1 3D Ultra Edition)
 window.Arcade = (() => {
-  const STORAGE_KEY = 'ad_game_arcade_scores_v2';
+  const STORAGE_KEY = 'ad_game_arcade_scores_v3';
   const GAMES = {
     gateRunner: {
       title: '🏃‍♂️ 3D 게이트 러너 (Gate Runner 3D)',
@@ -12,6 +12,21 @@ window.Arcade = (() => {
       hint: '마우스·터치로 좌우 조준 후 클릭/떼기로 발사! 같은 숫자 큐브끼리 부딪히면 합체됩니다.',
       mount: () => window.Cube20483DGame
     },
+    helixJump: {
+      title: '🌀 3D 헬릭스 점프 (Helix Jump 3D)',
+      hint: '마우스·터치 드래그 또는 ← → 키로 3D 기둥을 돌려 틈새로 떨어지세요! 빨간 발판은 피하세요.',
+      mount: () => window.HelixJump3DGame
+    },
+    holeIo: {
+      title: '🕳️ 3D 블랙홀 먹방 (Hole.io 3D)',
+      hint: '마우스·터치 드래그 또는 WASD로 블랙홀을 움직여 작은 물체부터 빌딩까지 삼키세요!',
+      mount: () => window.HoleIo3DGame
+    },
+    miniSurvivor: {
+      title: '🔫 3D 탕탕 웨이브 (Mini Survivor 3D)',
+      hint: 'WASD / 방향키 / 마우스·터치 드래그로 3D 아레나를 이동하세요. 사격은 자동입니다!',
+      mount: () => window.MiniSurvivor3DGame
+    },
     sandBlocks: {
       title: '🏖️ 모래 블록 (Sandtris)',
       hint: '← → 이동, ↑ 회전, ↓ 빠르게 내리기! 같은 색 모래를 왼쪽 벽에서 오른쪽 벽까지 연결하면 폭파됩니다.',
@@ -19,23 +34,23 @@ window.Arcade = (() => {
     },
     blockBlast: {
       title: '🧩 블록 블라스트 (Block Blast)',
-      hint: '아래 3개 블록 중 하나를 고르거나 드래그해서 8×8 보드에 놓으세요. 가로·세로 한 줄을 채우면 클리어!',
+      hint: '아래 3개 블록 중 하나를 고르고 8×8 보드에 놓으세요. 가로·세로 한 줄을 채우면 클리어!',
       mount: () => window.BlockBlastGame
     },
-    miniSurvivor: {
-      title: '🔫 3D 탕탕 웨이브 (Mini Survivor 3D)',
-      hint: 'WASD / 방향키 / 마우스·터치 드래그로 3D 아레나를 이동하세요. 사격은 자동입니다!',
-      mount: () => window.MiniSurvivor3DGame
+    pullThePin: {
+      title: '📌 핀 뽑기 탈출 (Pull the Pin)',
+      hint: '황금 핀을 클릭해서 뽑으세요! 물로 용암을 굳히고 보물을 용사에게 전달하면 성공입니다.',
+      mount: () => window.PullThePinGame
+    },
+    waterSort: {
+      title: '🧪 컬러 워터 소트 (Water Sort)',
+      hint: '시험관을 클릭해 같은 색 용액끼리 부어 모든 시험관을 한 가지 색으로 통일하세요!',
+      mount: () => window.WaterSortGame
     },
     towerMath: {
       title: '🏰 타워 숫자 먹기 (Hero Tower Math)',
       hint: '내 전투력보다 낮은 몬스터나 버프 방을 클릭해서 점점 강해지세요!',
       mount: () => window.TowerMathGame
-    },
-    fruitMerge: {
-      title: '🍉 수박 머지 (Suika Drop)',
-      hint: '마우스/터치로 위치를 맞추고 클릭해 과일을 떨어뜨리세요. 같은 과일끼리 합쳐져 수박까지 진화합니다!',
-      mount: () => window.FruitMergeGame
     },
     screwSort: {
       title: '🔩 너트 컬러 정렬 (Nut Sort)',
@@ -44,8 +59,23 @@ window.Arcade = (() => {
     },
     parkingJam: {
       title: '🚗 주차장 탈출 잼 (Parking Jam)',
-      hint: '차량을 클릭하거나 앞뒤로 밀어서 장애물 없이 주차장 밖으로 빼내세요!',
+      hint: '차량을 클릭해서 장애물 없이 주차장 밖으로 빼내세요!',
       mount: () => window.ParkingJamGame
+    },
+    ballzBreaker: {
+      title: '🧱 볼즈 벽돌 슈터 (Ballz Breaker)',
+      hint: '화면을 드래그해 조준선을 맞추고 떼면 수십 개의 공이 발사됩니다! 초록 +1 구슬을 먹으세요.',
+      mount: () => window.BallzBreakerGame
+    },
+    saveTheDog: {
+      title: '🐶 강아지 지켜! (Save the Doge)',
+      hint: '마우스·터치로 강아지 주위에 방어선을 그리세요! 벌떼 공격을 5초 버티면 클리어!',
+      mount: () => window.SaveTheDogGame
+    },
+    fruitMerge: {
+      title: '🍉 수박 머지 (Suika Drop)',
+      hint: '마우스/터치로 위치를 맞추고 클릭해 과일을 떨어뜨리세요. 같은 과일끼리 합쳐져 수박까지 진화합니다!',
+      mount: () => window.FruitMergeGame
     },
     idleVip: {
       title: '👑 전투력 999만 방치형 (Idle VIP 999)',
@@ -64,16 +94,9 @@ window.Arcade = (() => {
       if (raw) return JSON.parse(raw);
     } catch (_) {}
     return {
-      gateRunner: 1,
-      cube2048: 0,
-      sandBlocks: 0,
-      blockBlast: 0,
-      miniSurvivor: 0,
-      towerMath: 1,
-      fruitMerge: 0,
-      screwSort: 1,
-      parkingJam: 1,
-      idleVip: 100
+      gateRunner: 1, cube2048: 0, helixJump: 0, holeIo: 0, miniSurvivor: 0,
+      sandBlocks: 0, blockBlast: 0, pullThePin: 1, waterSort: 1, towerMath: 1,
+      screwSort: 1, parkingJam: 1, ballzBreaker: 1, saveTheDog: 1, fruitMerge: 0, idleVip: 100
     };
   }
 
@@ -104,13 +127,19 @@ window.Arcade = (() => {
     const map = {
       gateRunner: `최고: Stage ${scores.gateRunner || 1}`,
       cube2048: `최고: ${formatKoreanNum(scores.cube2048 || 0)}점`,
+      helixJump: `최고: ${formatKoreanNum(scores.helixJump || 0)}점`,
+      holeIo: `최고: ${formatKoreanNum(scores.holeIo || 0)}점`,
+      miniSurvivor: `최고: ${scores.miniSurvivor || 0}초`,
       sandBlocks: `최고: ${formatKoreanNum(scores.sandBlocks || 0)}점`,
       blockBlast: `최고: ${formatKoreanNum(scores.blockBlast || 0)}점`,
-      miniSurvivor: `최고: ${scores.miniSurvivor || 0}초`,
+      pullThePin: `최고: Stage ${scores.pullThePin || 1}`,
+      waterSort: `최고: Stage ${scores.waterSort || 1}`,
       towerMath: `최고: Stage ${scores.towerMath || 1}`,
-      fruitMerge: `최고: ${formatKoreanNum(scores.fruitMerge || 0)}점`,
       screwSort: `최고: Stage ${scores.screwSort || 1}`,
       parkingJam: `최고: Stage ${scores.parkingJam || 1}`,
+      ballzBreaker: `최고: Stage ${scores.ballzBreaker || 1}`,
+      saveTheDog: `최고: Stage ${scores.saveTheDog || 1}`,
+      fruitMerge: `최고: ${formatKoreanNum(scores.fruitMerge || 0)}점`,
       idleVip: `전투력: ${formatKoreanNum(scores.idleVip || 100)}`
     };
     Object.entries(map).forEach(([k, txt]) => {
@@ -120,15 +149,11 @@ window.Arcade = (() => {
     const hp = document.getElementById('hubPower');
     if (hp) {
       const total =
-        (scores.gateRunner || 1) * 500 +
-        (scores.cube2048 || 0) * 2 +
-        (scores.sandBlocks || 0) * 3 +
-        (scores.blockBlast || 0) * 5 +
-        (scores.miniSurvivor || 0) * 50 +
-        (scores.towerMath || 1) * 600 +
-        (scores.fruitMerge || 0) * 2 +
-        (scores.screwSort || 1) * 400 +
-        (scores.parkingJam || 1) * 400 +
+        (scores.gateRunner || 1) * 500 + (scores.cube2048 || 0) * 2 + (scores.helixJump || 0) * 4 +
+        (scores.holeIo || 0) * 3 + (scores.miniSurvivor || 0) * 50 + (scores.sandBlocks || 0) * 3 +
+        (scores.blockBlast || 0) * 5 + (scores.pullThePin || 1) * 700 + (scores.waterSort || 1) * 500 +
+        (scores.towerMath || 1) * 600 + (scores.screwSort || 1) * 400 + (scores.parkingJam || 1) * 400 +
+        (scores.ballzBreaker || 1) * 500 + (scores.saveTheDog || 1) * 600 + (scores.fruitMerge || 0) * 2 +
         (scores.idleVip || 100);
       hp.textContent = formatKoreanNum(total);
     }
@@ -174,10 +199,10 @@ window.Arcade = (() => {
 
   function initTicker() {
     const msgs = [
-      '🔥 [속보] 모래 블록 · 블록 블라스트 · 3D 큐브 2048 신규 오픈!',
-      '🧊 [업데이트] Three.js 3D WebGL 엔진 적용 완료 (설치 없음)',
-      '⚡ [축하] hiJiwho님이 신화 등급 [전설의 양산검]을 획득했습니다!',
-      '🏖️ [팁] 모래 블록은 같은 색을 왼쪽 끝에서 오른쪽 끝까지 이으면 폭파됩니다!'
+      '🔥 [대규모 업데이트] 3D 헬릭스 점프 · 3D 블랙홀 · 핀 뽑기 · 강아지 지켜 6종 추가!',
+      '🧊 [3D WebGL] 이제 5종의 리얼 3D 게임을 설치 없이 즐길 수 있습니다!',
+      '🐝 [도전] 강아지 지켜! 1획으로 벌떼를 완벽하게 막아보세요!',
+      '🧪 [힐링] 컬러 워터 소트 & 너트 정렬 무한 스테이지 오픈!'
     ];
     let idx = 0;
     const el = document.getElementById('fakeTicker');

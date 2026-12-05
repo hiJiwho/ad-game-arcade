@@ -557,3 +557,43 @@ body {
 .footer { margin-top: auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--muted); padding-top: 8px; }
 .footer a { color: var(--accent-blue); text-decoration: none; }
 .footer a:hover { text-decoration: underline; }
+
+/* Water Sort Tubes */
+.ws-arena {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 28px 18px 20px;
+  background: linear-gradient(180deg, #0d142b, #172142);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 720px;
+  min-height: 290px;
+}
+.ws-tube {
+  width: 58px;
+  height: 190px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px 6px 28px 28px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  padding: 3px;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+.ws-tube:hover { transform: translateY(-4px); border-color: #7dd3fc; }
+.ws-tube.selected { transform: translateY(-18px) scale(1.05); border-color: #facc15; box-shadow: 0 10px 24px rgba(250, 204, 21, 0.35); }
+.ws-layer {
+  width: 100%;
+  height: 24%;
+  border-radius: 4px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3);
+}
+.ws-layer:first-child { border-radius: 4px 4px 20px 20px; }

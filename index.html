@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>양산형 게임 천국 3D | Ad-Game Arcade 10-in-1</title>
+  <title>양산형 게임 천국 3D | Ad-Game Arcade 16-in-1</title>
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 </head>
@@ -12,15 +12,15 @@
     <!-- Top Bar -->
     <header class="topbar">
       <div class="brand" id="homeBtn" role="button" tabindex="0" title="로비로 돌아가기">
-        <span class="brand-badge">3D PRO</span>
+        <span class="brand-badge">3D ULTRA</span>
         <div>
           <h1 class="brand-title">양산형 게임 천국 3D</h1>
-          <p class="brand-sub">AD-GAME ARCADE · 10-IN-1 EDITION</p>
+          <p class="brand-sub">AD-GAME ARCADE · 16-IN-1 EDITION</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="fake-ticker" id="fakeTicker">🔥 [속보] 모래 블록 · 블록 블라스트 · 3D 큐브 2048 신규 오픈!</div>
+        <div class="fake-ticker" id="fakeTicker">🔥 [대규모 업데이트] 3D 헬릭스 점프 · 3D 블랙홀 · 핀 뽑기 · 강아지 지켜 6종 추가!</div>
         <button class="icon-btn" id="soundToggle" title="효과음 켜기/끄기">🔊 소리 ON</button>
         <button class="icon-btn hidden" id="backToHubBtn">🏠 로비</button>
       </div>
@@ -31,14 +31,14 @@
       <section class="hero-banner">
         <div class="hero-copy">
           <div class="pill-row">
-            <span class="pill pill-hot">🎮 진짜 3D WebGL 포함 10종</span>
+            <span class="pill pill-hot">🧊 3D WebGL 5종 포함 총 16종</span>
             <span class="pill pill-gold">💎 과금 유도 0원</span>
-            <span class="pill pill-cyan">🏖️ 모래블록 · 블록블라스트 수록</span>
+            <span class="pill pill-cyan">🐝 핀 뽑기 · 강아지 지켜 · 블랙홀 추가</span>
           </div>
-          <h2>광고에서 보던 중독 게임 10종,<br />3D 그래픽과 물리 엔진으로 제대로!</h2>
+          <h2>SNS 광고 속 중독 게임 16종 총집합,<br />3D WebGL & 물리 엔진 아케이드</h2>
           <p>
-            Three.js 3D 게이트 러너·2048 큐브 슈터·탕탕 웨이브부터 모래 알갱이가 흘러내리는 모래 블록,
-            8×8 콤보 블록 블라스트, 수박 머지, 너트 정렬, 주차장 탈출까지 한 번에 즐겨보세요.
+            3D 게이트 러너·2048 큐브·헬릭스 점프·블랙홀 먹방·탕탕 웨이브부터 모래 블록, 블록 블라스트,
+            핀 뽑기, 컬러 워터 소트, 볼즈 벽돌 깨기, 강아지 지켜까지 설치 없이 바로 플레이하세요.
           </p>
         </div>
         <div class="hero-stats">
@@ -48,17 +48,17 @@
           </div>
           <div class="stat-box">
             <span class="stat-label">수록 게임</span>
-            <span class="stat-val">10종</span>
+            <span class="stat-val">16종</span>
           </div>
         </div>
       </section>
 
       <!-- Category Filter -->
       <div class="filter-bar" id="filterBar">
-        <button class="filter-btn active" data-cat="all">전체 (10)</button>
-        <button class="filter-btn" data-cat="3d">🧊 3D 액션 (3)</button>
-        <button class="filter-btn" data-cat="puzzle">🧩 블록·퍼즐 (5)</button>
-        <button class="filter-btn" data-cat="merge">🍉 머지·방치 (2)</button>
+        <button class="filter-btn active" data-cat="all">전체 (16)</button>
+        <button class="filter-btn" data-cat="3d">🧊 3D WebGL (5)</button>
+        <button class="filter-btn" data-cat="puzzle">🧩 블록·두뇌 퍼즐 (7)</button>
+        <button class="filter-btn" data-cat="action">⚡ 물리·머지·방치 (4)</button>
       </div>
 
       <section class="game-grid" id="gameGrid">
@@ -72,7 +72,7 @@
           <button class="play-btn">플레이 ▶</button>
         </article>
 
-        <!-- 2. 3D Cube 2048 Shooter -->
+        <!-- 2. 3D Cube 2048 -->
         <article class="game-card card-cyan" data-game="cube2048" data-cat="3d">
           <div class="card-ribbon ribbon-3d">3D WebGL</div>
           <div class="card-icon">🧊2048</div>
@@ -82,23 +82,23 @@
           <button class="play-btn">플레이 ▶</button>
         </article>
 
-        <!-- 3. Sand Blocks (Sandtris) -->
-        <article class="game-card card-orange" data-game="sandBlocks" data-cat="puzzle">
-          <div class="card-ribbon">물리 시뮬</div>
-          <div class="card-icon">🏖️🧱</div>
-          <h3>모래 블록 (Sandtris)</h3>
-          <p class="card-desc">떨어지는 블록이 모래 알갱이로 부서져 흘러내립니다! 같은 색 모래를 좌우 끝까지 연결해 폭파!</p>
-          <div class="card-meta"><span>←→ / ↑회전 / ↓드롭</span><span class="card-score" id="score-sandBlocks">최고: 0점</span></div>
+        <!-- 3. 3D Helix Jump (NEW) -->
+        <article class="game-card card-purple" data-game="helixJump" data-cat="3d">
+          <div class="card-ribbon ribbon-3d">NEW 3D</div>
+          <div class="card-icon">🌀🔴</div>
+          <h3>3D 헬릭스 점프</h3>
+          <p class="card-desc">3D 나선 타워를 좌우로 돌려 틈새로 공을 떨어뜨리고, 연속 낙하 파이어볼로 발판을 박살내세요!</p>
+          <div class="card-meta"><span>드래그 / ←→</span><span class="card-score" id="score-helixJump">최고: 0점</span></div>
           <button class="play-btn">플레이 ▶</button>
         </article>
 
-        <!-- 4. Block Blast -->
-        <article class="game-card card-indigo" data-game="blockBlast" data-cat="puzzle">
-          <div class="card-ribbon">인기 폭발</div>
-          <div class="card-icon">🧩💥</div>
-          <h3>블록 블라스트</h3>
-          <p class="card-desc">8×8 보드에 3개 블록을 드래그 배치해 가로·세로 줄을 한 번에 터뜨리는 콤보 퍼즐!</p>
-          <div class="card-meta"><span>드래그 / 클릭 배치</span><span class="card-score" id="score-blockBlast">최고: 0점</span></div>
+        <!-- 4. 3D Black Hole Eat (NEW) -->
+        <article class="game-card card-indigo" data-game="holeIo" data-cat="3d">
+          <div class="card-ribbon ribbon-3d">NEW 3D</div>
+          <div class="card-icon">🕳️🏙️</div>
+          <h3>3D 블랙홀 먹방</h3>
+          <p class="card-desc">3D 미니어처 도시에서 작은 물체부터 자동차·빌딩까지 60초 안에 모조리 삼켜 거대해지세요!</p>
+          <div class="card-meta"><span>마우스·드래그 / WASD</span><span class="card-score" id="score-holeIo">최고: 0점</span></div>
           <button class="play-btn">플레이 ▶</button>
         </article>
 
@@ -112,7 +112,47 @@
           <button class="play-btn">플레이 ▶</button>
         </article>
 
-        <!-- 6. Tower Math -->
+        <!-- 6. Sand Blocks -->
+        <article class="game-card card-orange" data-game="sandBlocks" data-cat="puzzle">
+          <div class="card-ribbon">물리 시뮬</div>
+          <div class="card-icon">🏖️🧱</div>
+          <h3>모래 블록 (Sandtris)</h3>
+          <p class="card-desc">떨어지는 블록이 모래 알갱이로 부서져 흘러내립니다! 같은 색 모래를 좌우 끝까지 연결해 폭파!</p>
+          <div class="card-meta"><span>←→ / ↑회전 / ↓드롭</span><span class="card-score" id="score-sandBlocks">최고: 0점</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 7. Block Blast -->
+        <article class="game-card card-indigo" data-game="blockBlast" data-cat="puzzle">
+          <div class="card-ribbon">인기 폭발</div>
+          <div class="card-icon">🧩💥</div>
+          <h3>블록 블라스트</h3>
+          <p class="card-desc">8×8 보드에 3개 블록을 배치해 가로·세로 줄을 한 번에 터뜨리는 콤보 퍼즐!</p>
+          <div class="card-meta"><span>클릭 배치</span><span class="card-score" id="score-blockBlast">최고: 0점</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 8. Pull the Pin (NEW) -->
+        <article class="game-card card-amber" data-game="pullThePin" data-cat="puzzle">
+          <div class="card-ribbon">NEW 광고원조</div>
+          <div class="card-icon">📌💰</div>
+          <h3>핀 뽑기 탈출</h3>
+          <p class="card-desc">황금 핀을 순서대로 뽑아 물로 용암을 굳히고 보물을 용사에게 안전하게 떨어뜨리세요!</p>
+          <div class="card-meta"><span>핀 클릭</span><span class="card-score" id="score-pullThePin">최고: Stage 1</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 9. Water Sort (NEW) -->
+        <article class="game-card card-cyan" data-game="waterSort" data-cat="puzzle">
+          <div class="card-ribbon">NEW 힐링</div>
+          <div class="card-icon">🧪🌈</div>
+          <h3>컬러 워터 소트</h3>
+          <p class="card-desc">뒤섞인 네온 컬러 용액을 시험관끼리 부어 색깔별로 깔끔하게 분류하는 중독성 퍼즐!</p>
+          <div class="card-meta"><span>시험관 클릭</span><span class="card-score" id="score-waterSort">최고: Stage 1</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 10. Tower Math -->
         <article class="game-card card-purple" data-game="towerMath" data-cat="puzzle">
           <div class="card-ribbon">두뇌 퍼즐</div>
           <div class="card-icon">🏰⚔️</div>
@@ -122,8 +162,48 @@
           <button class="play-btn">플레이 ▶</button>
         </article>
 
-        <!-- 7. Fruit Merge (Suika) -->
-        <article class="game-card card-rose" data-game="fruitMerge" data-cat="merge">
+        <!-- 11. Nut Sort -->
+        <article class="game-card card-teal" data-game="screwSort" data-cat="puzzle">
+          <div class="card-ribbon">정렬 퍼즐</div>
+          <div class="card-icon">🔩🎨</div>
+          <h3>너트 컬러 정렬</h3>
+          <p class="card-desc">뒤섞인 컬러 육각 너트를 같은 색 볼트끼리 깔끔하게 정리하는 퍼즐!</p>
+          <div class="card-meta"><span>볼트 클릭</span><span class="card-score" id="score-screwSort">최고: Stage 1</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 12. Parking Jam -->
+        <article class="game-card card-amber" data-game="parkingJam" data-cat="puzzle">
+          <div class="card-ribbon">탈출 퍼즐</div>
+          <div class="card-icon">🚗🅿️</div>
+          <h3>주차장 탈출 잼</h3>
+          <p class="card-desc">꽉 막힌 주차장에서 앞뒤로 열린 차부터 빼내 모든 차량을 탈출시키세요!</p>
+          <div class="card-meta"><span>차량 클릭</span><span class="card-score" id="score-parkingJam">최고: Stage 1</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 13. Ballz Brick Breaker (NEW) -->
+        <article class="game-card card-rose" data-game="ballzBreaker" data-cat="action">
+          <div class="card-ribbon">NEW 쾌감</div>
+          <div class="card-icon">🧱⚪</div>
+          <h3>볼즈 벽돌 슈터</h3>
+          <p class="card-desc">각도를 조준해 수십 개의 공을 기관총처럼 발사해 숫자 벽돌을 갈아버리는 벽돌 깨기!</p>
+          <div class="card-meta"><span>드래그 조준·발사</span><span class="card-score" id="score-ballzBreaker">최고: Stage 1</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 14. Save the Doge (NEW) -->
+        <article class="game-card card-gold" data-game="saveTheDog" data-cat="action">
+          <div class="card-ribbon">NEW 꿀잼</div>
+          <div class="card-icon">🐶🐝</div>
+          <h3>강아지 지켜!</h3>
+          <p class="card-desc">선을 그려 방어벽을 만들고 몰려오는 맹렬한 벌떼로부터 5초 동안 강아지를 지켜내세요!</p>
+          <div class="card-meta"><span>마우스·터치 그리기</span><span class="card-score" id="score-saveTheDog">최고: Stage 1</span></div>
+          <button class="play-btn">플레이 ▶</button>
+        </article>
+
+        <!-- 15. Fruit Merge -->
+        <article class="game-card card-rose" data-game="fruitMerge" data-cat="action">
           <div class="card-ribbon">중독 주의</div>
           <div class="card-icon">🍉🍒</div>
           <h3>수박 머지</h3>
@@ -132,28 +212,8 @@
           <button class="play-btn">플레이 ▶</button>
         </article>
 
-        <!-- 8. Nut Sort 3D -->
-        <article class="game-card card-teal" data-game="screwSort" data-cat="puzzle">
-          <div class="card-ribbon">힐링 정렬</div>
-          <div class="card-icon">🔩🎨</div>
-          <h3>너트 컬러 정렬</h3>
-          <p class="card-desc">뒤섞인 컬러 육각 너트를 같은 색 볼트끼리 깔끔하게 정리하는 중독성 퍼즐!</p>
-          <div class="card-meta"><span>클릭 / 터치</span><span class="card-score" id="score-screwSort">최고: Stage 1</span></div>
-          <button class="play-btn">플레이 ▶</button>
-        </article>
-
-        <!-- 9. Parking Jam -->
-        <article class="game-card card-amber" data-game="parkingJam" data-cat="puzzle">
-          <div class="card-ribbon">탈출 퍼즐</div>
-          <div class="card-icon">🚗🅿️</div>
-          <h3>주차장 탈출 잼</h3>
-          <p class="card-desc">꽉 막힌 주차장에서 앞뒤로 차를 빼내 모든 차량을 무사히 탈출시키는 퍼즐!</p>
-          <div class="card-meta"><span>차량 클릭/스와이프</span><span class="card-score" id="score-parkingJam">최고: Stage 1</span></div>
-          <button class="play-btn">플레이 ▶</button>
-        </article>
-
-        <!-- 10. Idle VIP 999 -->
-        <article class="game-card card-gold" data-game="idleVip" data-cat="merge">
+        <!-- 16. Idle VIP 999 -->
+        <article class="game-card card-gold" data-game="idleVip" data-cat="action">
           <div class="card-ribbon">쿠폰: VIP777</div>
           <div class="card-icon">👑💥</div>
           <h3>전투력 999만 방치형</h3>
@@ -180,7 +240,7 @@
     </main>
 
     <footer class="footer">
-      <span>Ad-Game Arcade 3D · 10-in-1 WebGL & Physics Collection</span>
+      <span>Ad-Game Arcade 3D · 16-in-1 WebGL & Physics Collection</span>
       <span>GitHub: <a href="https://github.com/hiJiwho/ad-game-arcade" target="_blank" rel="noopener">hiJiwho/ad-game-arcade</a></span>
     </footer>
   </div>
@@ -188,13 +248,19 @@
   <script src="js/sfx.js"></script>
   <script src="js/games/gateRunner3d.js"></script>
   <script src="js/games/cube2048_3d.js"></script>
+  <script src="js/games/helixJump3d.js"></script>
+  <script src="js/games/holeIo3d.js"></script>
+  <script src="js/games/miniSurvivor3d.js"></script>
   <script src="js/games/sandBlocks.js"></script>
   <script src="js/games/blockBlast.js"></script>
-  <script src="js/games/miniSurvivor3d.js"></script>
+  <script src="js/games/pullThePin.js"></script>
+  <script src="js/games/waterSort.js"></script>
   <script src="js/games/towerMath.js"></script>
-  <script src="js/games/fruitMerge.js"></script>
   <script src="js/games/screwSort.js"></script>
   <script src="js/games/parkingJam.js"></script>
+  <script src="js/games/ballzBreaker.js"></script>
+  <script src="js/games/saveTheDog.js"></script>
+  <script src="js/games/fruitMerge.js"></script>
   <script src="js/games/idleVip.js"></script>
   <script src="js/app.js"></script>
 </body>
