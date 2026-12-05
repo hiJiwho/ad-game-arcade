@@ -1,4 +1,4 @@
-// Game 7: 수박 머지 (Suika Drop Physics Game)
+// Game 15: 수박 머지 PRO (Suika Drop — Evolution Chart, Combo Scale, Danger Pulse)
 window.FruitMergeGame = (() => {
   const TIERS = [
     { name: '체리', emoji: '🍒', r: 16, color: '#f43f5e', score: 2 },
@@ -15,19 +15,21 @@ window.FruitMergeGame = (() => {
 
   function create(container) {
     const W = 400;
-    const H = 560;
-    const DANGER_Y = 92;
+    const H = 540;
+    const DANGER_Y = 90;
 
     container.innerHTML = `
-      <div class="canvas-wrap">
+      <div class="canvas-wrap" id="fmWrap" style="position:relative;">
         <div class="hud-bar">
           <div class="hud-chip" id="fmScore" style="color:#fde047;">점수: 0</div>
-          <div class="hud-chip" id="fmNext">다음 과일: 🍒</div>
+          <div class="hud-chip" id="fmNext">다음: 🍒</div>
         </div>
         <canvas class="game-canvas" id="fmCanvas" width="${W}" height="${H}"></canvas>
+        <div class="evo-strip">${TIERS.map((t) => t.emoji).join(' → ')}</div>
       </div>
     `;
 
+    const wrapEl = container.querySelector('#fmWrap');
     const canvas = container.querySelector('#fmCanvas');
     const ctx = canvas.getContext('2d');
     const scoreEl = container.querySelector('#fmScore');
@@ -40,23 +42,19 @@ window.FruitMergeGame = (() => {
     let nextTier = 1;
     let aimX = W / 2;
     let dropCd = 0;
+    let frame = 0;
     let state = 'playing';
     let destroyed = false;
     let rafId = null;
 
-    function pickDropTier() {
-      return Math.floor(Math.random() * 4);
-    }
-
-    function updateNextLabel() {
-      nextEl.textContent = `다음 과일: ${TIERS[nextTier].emoji} ${TIERS[nextTier].name}`;
-    }
+    function pickDropTier() { return Math.floor(Math.random() * 4); }
+    function updateNextLabel() { nextEl.textContent = `다음 과일: ${TIERS[nextTier].emoji} ${TIERS[nextTier].name}`; }
 
     function dropFruit() {
       if (state !== 'playing' || dropCd > 0) return;
       const t = TIERS[curTier];
       const x = Math.max(t.r + 6, Math.min(W - t.r - 6, aimX));
-      fruits.push({ x, y: 54, vx: (Math.random() - 0.5) * 0.4, vy: 0, tier: curTier, r: t.r, age: 0, merged: false });
+      fruits.push({ x, y: 52, vx: (Math.random() - 0.5) * 0.4, vy: 0, tier: curTier, r: t.r, age: 0, merged: false, pop: 1 });
       curTier = nextTier;
       nextTier = pickDropTier();
       updateNextLabel();
@@ -65,10 +63,10 @@ window.FruitMergeGame = (() => {
     }
 
     function burst(x, y, color) {
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 12; i++) {
         const a = Math.random() * Math.PI * 2;
-        const sp = 1.5 + Math.random() * 3.5;
-        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 22 });
+        const sp = 1.5 + Math.random() * 3.8;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 24 });
       }
     }
 
@@ -79,35 +77,26 @@ window.FruitMergeGame = (() => {
       window.Arcade.updateScore('fruitMerge', score);
       const ov = document.createElement('div');
       ov.className = 'stage-overlay';
-      ov.innerHTML = `
-        <div class="overlay-card">
-          <h3>🍉 상자가 넘쳤습니다!</h3>
-          <p>최종 점수: <b>${score.toLocaleString()}점</b></p>
-          <button class="primary-btn" id="fmRetry">다시 도전하기</button>
-        </div>
-      `;
+      ov.innerHTML = `<div class="overlay-card"><h3>🍉 상자가 넘쳤습니다!</h3><p>최종 점수: <b>${score.toLocaleString()}점</b></p><button class="primary-btn" id="fmRetry">다시 도전하기</button></div>`;
       container.appendChild(ov);
       ov.querySelector('#fmRetry').addEventListener('click', () => window.Arcade.openGame('fruitMerge'));
     }
 
     function update() {
+      frame++;
       if (state !== 'playing') return;
       if (dropCd > 0) dropCd--;
 
-      // Gravity & walls
       for (const f of fruits) {
         f.age++;
         f.vy += 0.36;
-        f.x += f.vx;
-        f.y += f.vy;
-        f.vx *= 0.99;
-
+        f.x += f.vx; f.y += f.vy; f.vx *= 0.99;
+        if (f.pop > 1) f.pop = Math.max(1, f.pop - 0.04);
         if (f.x - f.r < 6) { f.x = 6 + f.r; f.vx *= -0.35; }
         if (f.x + f.r > W - 6) { f.x = W - 6 - f.r; f.vx *= -0.35; }
         if (f.y + f.r > H - 6) { f.y = H - 6 - f.r; f.vy *= -0.22; f.vx *= 0.92; }
       }
 
-      // Circle collisions (3 solver iterations for stability)
       for (let iter = 0; iter < 3; iter++) {
         for (let i = 0; i < fruits.length; i++) {
           const a = fruits[i];
@@ -115,13 +104,11 @@ window.FruitMergeGame = (() => {
           for (let j = i + 1; j < fruits.length; j++) {
             const b = fruits[j];
             if (b.merged) continue;
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
+            const dx = b.x - a.x, dy = b.y - a.y;
             const dist = Math.hypot(dx, dy);
             const minD = a.r + b.r;
             if (dist < minD) {
               if (a.tier === b.tier && a.tier < TIERS.length - 1) {
-                // Merge!
                 b.merged = true;
                 a.tier += 1;
                 const nt = TIERS[a.tier];
@@ -129,29 +116,24 @@ window.FruitMergeGame = (() => {
                 a.x = (a.x + b.x) / 2;
                 a.y = (a.y + b.y) / 2;
                 a.vy = -2.8;
+                a.pop = 1.28;
                 score += nt.score;
                 scoreEl.textContent = `점수: ${score.toLocaleString()}`;
                 window.Arcade.updateScore('fruitMerge', score);
                 burst(a.x, a.y, nt.color);
-                window.SFX.coin();
+                window.SFX.combo(Math.min(8, a.tier));
+                if (a.tier >= 7) window.Juice.banner(wrapEl, `${nt.emoji} ${nt.name} 완성!!`, '#fde047');
               } else {
                 const nx = dist > 0.001 ? dx / dist : 1;
                 const ny = dist > 0.001 ? dy / dist : 0;
                 const overlap = (minD - dist) * 0.5;
-                a.x -= nx * overlap;
-                a.y -= ny * overlap;
-                b.x += nx * overlap;
-                b.y += ny * overlap;
-
-                const rvx = b.vx - a.vx;
-                const rvy = b.vy - a.vy;
-                const sep = rvx * nx + rvy * ny;
+                a.x -= nx * overlap; a.y -= ny * overlap;
+                b.x += nx * overlap; b.y += ny * overlap;
+                const sep = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
                 if (sep < 0) {
                   const imp = -sep * 0.4;
-                  a.vx -= nx * imp;
-                  a.vy -= ny * imp;
-                  b.vx += nx * imp;
-                  b.vy += ny * imp;
+                  a.vx -= nx * imp; a.vy -= ny * imp;
+                  b.vx += nx * imp; b.vy += ny * imp;
                 }
               }
             }
@@ -159,11 +141,8 @@ window.FruitMergeGame = (() => {
         }
       }
 
-      for (let i = fruits.length - 1; i >= 0; i--) {
-        if (fruits[i].merged) fruits.splice(i, 1);
-      }
+      for (let i = fruits.length - 1; i >= 0; i--) if (fruits[i].merged) fruits.splice(i, 1);
 
-      // Danger check
       for (const f of fruits) {
         if (f.age > 95 && f.y - f.r < DANGER_Y && Math.abs(f.vy) < 1.2) {
           triggerGameOver();
@@ -178,21 +157,22 @@ window.FruitMergeGame = (() => {
       }
     }
 
-    function drawFruit(x, y, tier) {
+    function drawFruit(x, y, tier, pop = 1) {
       const t = TIERS[tier];
-      const grad = ctx.createRadialGradient(x - t.r * 0.3, y - t.r * 0.3, t.r * 0.12, x, y, t.r);
+      const r = t.r * pop;
+      const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.12, x, y, r);
       grad.addColorStop(0, '#ffffff');
       grad.addColorStop(0.28, t.color);
       grad.addColorStop(1, '#111827');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(x, y, t.r, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.font = `${Math.max(14, Math.floor(t.r * 0.95))}px sans-serif`;
+      ctx.font = `${Math.max(14, Math.floor(r * 0.95))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(t.emoji, x, y + 2);
@@ -202,32 +182,31 @@ window.FruitMergeGame = (() => {
       ctx.fillStyle = '#0f162c';
       ctx.fillRect(0, 0, W, H);
 
-      // Danger dashed line
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+      const nearTop = fruits.some((f) => f.age > 55 && f.y - f.r < DANGER_Y + 35);
+      ctx.strokeStyle = nearTop && frame % 16 < 8 ? '#fb7185' : 'rgba(244, 63, 94, 0.5)';
       ctx.setLineDash([8, 6]);
-      ctx.lineWidth = 2;
+      ctx.lineWidth = nearTop ? 3 : 2;
       ctx.beginPath();
       ctx.moveTo(0, DANGER_Y);
       ctx.lineTo(W, DANGER_Y);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Aim guide & preview fruit
       if (state === 'playing' && dropCd === 0) {
         const t = TIERS[curTier];
         const px = Math.max(t.r + 6, Math.min(W - t.r - 6, aimX));
         ctx.strokeStyle = 'rgba(255,255,255,0.18)';
         ctx.beginPath();
-        ctx.moveTo(px, 54);
+        ctx.moveTo(px, 52);
         ctx.lineTo(px, H);
         ctx.stroke();
-        drawFruit(px, 54, curTier);
+        drawFruit(px, 52, curTier, 1);
       }
 
-      for (const f of fruits) drawFruit(f.x, f.y, f.tier);
+      for (const f of fruits) drawFruit(f.x, f.y, f.tier, f.pop);
 
       for (const p of particles) {
-        ctx.globalAlpha = Math.max(0, p.life / 22);
+        ctx.globalAlpha = Math.max(0, p.life / 24);
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);

@@ -597,3 +597,115 @@ body {
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3);
 }
 .ws-layer:first-child { border-radius: 4px 4px 20px 20px; }
+
+/* Juice & Polish Animations */
+.juice-banner {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 0 0 18px currentColor;
+  pointer-events: none;
+  z-index: 25;
+  white-space: nowrap;
+  animation: juicePop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes juicePop {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.65); }
+  22% { opacity: 1; transform: translate(-50%, 0) scale(1.12); }
+  72% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+}
+
+.juice-float {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 1.15rem;
+  font-weight: 900;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 24;
+  white-space: nowrap;
+  animation: floatUp 0.78s ease-out forwards;
+}
+
+.juice-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22;
+  border-radius: inherit;
+  animation: flashFade 0.25s ease-out forwards;
+}
+
+@keyframes flashFade {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Responsive 3D viewport */
+.three-host {
+  max-width: 100% !important;
+}
+
+/* Block Blast line-clear preview highlight & drag ghost */
+.bb-cell.preview-clear {
+  box-shadow: 0 0 14px #facc15, inset 0 0 10px #fef08a !important;
+  border-color: #fde047 !important;
+}
+
+.bb-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  display: grid;
+  gap: 3px;
+  transform: translate(-50%, -65%) scale(1.15);
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+}
+
+/* Evolution Strip for Fruit Merge */
+.evo-strip {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 0.95rem;
+}
+
+/* Completed Tube / Bolt Glow */
+.ws-tube.done {
+  border-color: #4ade80;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
+}
+.bolt-col.done::before {
+  content: "✨";
+  position: absolute;
+  top: 2px;
+  font-size: 1.1rem;
+  z-index: 5;
+}
+
+/* Progress bar inside HUD */
+.stage-prog-bar {
+  width: 100%;
+  max-width: 480px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.stage-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #facc15);
+  transition: width 0.15s;
+}

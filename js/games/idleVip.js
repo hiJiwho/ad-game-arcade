@@ -1,4 +1,4 @@
-// Game 4: 전투력 999만 방치형 (Chinese Mass-Produced Idle VIP 999 Parody)
+// Game 16: 전투력 999만 방치형 PRO (Idle VIP 999 — Ultimate Skill Burst + Gacha Flash)
 window.IdleVipGame = (() => {
   const SAVE_KEY = 'ad_game_arcade_idle_v1';
   const BOSSES = [
@@ -20,21 +20,12 @@ window.IdleVipGame = (() => {
   function create(container) {
     let state = loadState();
     let timer = null;
+    let ultCd = 0;
 
     function defaultState() {
       return {
-        gold: 50,
-        gems: 300,
-        stage: 1,
-        bossHp: 100,
-        bossMaxHp: 100,
-        atkLv: 1,
-        critLv: 1,
-        spdLv: 1,
-        rebirth: 0,
-        vip: 1,
-        gachaMult: 1,
-        couponUsed: false
+        gold: 50, gems: 300, stage: 1, bossHp: 100, bossMaxHp: 100,
+        atkLv: 1, critLv: 1, spdLv: 1, rebirth: 0, vip: 1, gachaMult: 1, couponUsed: false
       };
     }
 
@@ -47,23 +38,17 @@ window.IdleVipGame = (() => {
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      } catch (_) {}
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
     function getAtk() {
       return Math.floor(
         (12 + state.atkLv * 18 * Math.pow(1.14, state.atkLv)) *
-        state.gachaMult *
-        (1 + state.rebirth * 2.5) *
-        (1 + state.vip * 0.25)
+        state.gachaMult * (1 + state.rebirth * 2.5) * (1 + state.vip * 0.25)
       );
     }
 
-    function getCritRate() {
-      return Math.min(0.85, 0.12 + state.critLv * 0.05);
-    }
+    function getCritRate() { return Math.min(0.85, 0.12 + state.critLv * 0.05); }
 
     function getCombatPower() {
       const p = Math.floor(getAtk() * (1 + getCritRate() * 3) * (1 + state.spdLv * 0.4) * (1 + state.vip * 0.5) * 12);
@@ -102,11 +87,15 @@ window.IdleVipGame = (() => {
             </div>
           </div>
 
+          <button class="gacha-btn red-dot" id="ivUlt" style="background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;">
+            🔥 필살기 [천마섬 1500%] 발동!
+          </button>
+
           <div class="gacha-row">
             <button class="gacha-btn red-dot" id="ivGacha10">🎰 무료 10연차 (💎 100)</button>
             <button class="gacha-btn coupon-btn red-dot" id="ivCoupon">🎁 쿠폰 [VIP777] 입력</button>
           </div>
-          <div class="gacha-log" id="ivLog">🔥 접속 환영! 화면을 클릭하거나 자동 사냥으로 전투력을 폭주시킬 수 있습니다.</div>
+          <div class="gacha-log" id="ivLog">🔥 접속 환영! 필살기 [천마섬]과 10연차 신화 뽑기로 전투력을 폭주시킬 수 있습니다.</div>
         </div>
 
         <div class="idle-panel">
@@ -142,6 +131,7 @@ window.IdleVipGame = (() => {
     const heroSprite = container.querySelector('#ivHeroSprite');
     const bossSprite = container.querySelector('#ivBossSprite');
     const logEl = container.querySelector('#ivLog');
+    const ultBtn = container.querySelector('#ivUlt');
 
     function pushLog(html) {
       const div = document.createElement('div');
@@ -162,17 +152,14 @@ window.IdleVipGame = (() => {
       setTimeout(() => el.remove(), 750);
     }
 
-    function dealDamage(mult = 1) {
-      const isCrit = Math.random() < getCritRate();
+    function dealDamage(mult = 1, forceCrit = false) {
+      const isCrit = forceCrit || Math.random() < getCritRate();
       const dmg = Math.floor(getAtk() * mult * (isCrit ? 3.2 : 1) * (0.9 + Math.random() * 0.2));
       state.bossHp -= dmg;
 
-      heroSprite.style.transform = 'translateX(12px) scale(1.1)';
-      bossSprite.style.transform = 'scale(0.88)';
-      setTimeout(() => {
-        heroSprite.style.transform = '';
-        bossSprite.style.transform = '';
-      }, 85);
+      heroSprite.style.transform = 'translateX(14px) scale(1.12)';
+      bossSprite.style.transform = 'scale(0.86)';
+      setTimeout(() => { heroSprite.style.transform = ''; bossSprite.style.transform = ''; }, 85);
 
       spawnFloat(isCrit ? `💥 ${window.Arcade.formatKoreanNum(dmg)} CRIT!!` : window.Arcade.formatKoreanNum(dmg), isCrit);
 
@@ -238,52 +225,49 @@ window.IdleVipGame = (() => {
       bGacha.classList.toggle('red-dot', state.gems >= 100);
       bCoupon.classList.toggle('red-dot', !state.couponUsed);
       bCoupon.textContent = state.couponUsed ? '🎁 일일 보너스 💎+150' : '🎁 쿠폰 [VIP777] 입력';
+
+      ultBtn.disabled = ultCd > 0;
+      ultBtn.classList.toggle('red-dot', ultCd === 0);
+      ultBtn.textContent = ultCd > 0 ? `⏳ 필살기 쿨타임 (${Math.ceil(ultCd)}초)` : '🔥 필살기 [천마섬 1500%] 발동!';
     }
 
-    // Events
-    arena.addEventListener('click', () => {
-      window.SFX.hit();
-      dealDamage(1.35);
+    arena.addEventListener('click', () => { window.SFX.hit(); dealDamage(1.35); });
+    ultBtn.addEventListener('click', () => {
+      if (ultCd > 0) return;
+      ultCd = 6;
+      window.SFX.smash();
+      window.Juice.flash(arena, 'rgba(249, 115, 22, 0.5)');
+      window.Juice.banner(arena, '🔥 천마섬 극의!!', '#fde047');
+      dealDamage(15, true);
     });
 
     container.querySelector('#upAtk').addEventListener('click', () => {
       const c = atkCost();
       if (state.gold >= c) { state.gold -= c; state.atkLv++; window.SFX.good(); saveState(); renderUI(); }
     });
-
     container.querySelector('#upCrit').addEventListener('click', () => {
       const c = critCost();
       if (state.gold >= c) { state.gold -= c; state.critLv++; window.SFX.good(); saveState(); renderUI(); }
     });
-
     container.querySelector('#upSpd').addEventListener('click', () => {
       const c = spdCost();
       if (state.gold >= c) { state.gold -= c; state.spdLv++; window.SFX.good(); saveState(); renderUI(); }
     });
-
     container.querySelector('#upVip').addEventListener('click', () => {
       state.vip += 1;
       window.SFX.levelUp();
-      pushLog(`👑 축하합니다! 0원으로 <b>VIP ${state.vip}</b> 달성! (전투력 대폭 상승)`);
-      saveState();
-      renderUI();
+      pushLog(`👑 축하합니다! 0원으로 <b>VIP ${state.vip}</b> 달성!`);
+      saveState(); renderUI();
     });
-
     container.querySelector('#upRebirth').addEventListener('click', () => {
       if (state.stage < 5) return;
-      state.rebirth += 1;
-      state.stage = 1;
-      state.gold = 100;
-      state.atkLv = 1;
-      state.bossMaxHp = 100;
-      state.bossHp = 100;
-      state.gems += 200;
+      state.rebirth += 1; state.stage = 1; state.gold = 100; state.atkLv = 1;
+      state.bossMaxHp = 100; state.bossHp = 100; state.gems += 200;
       window.SFX.gacha();
-      pushLog(`🌀 <b>${state.rebirth}차 환생 완료!</b> 영구 공격력 배수 상승 + 💎200 지급!`);
-      saveState();
-      renderUI();
+      window.Juice.banner(arena, `🌀 ${state.rebirth}차 환생 각성!!`, '#c084fc');
+      pushLog(`🌀 <b>${state.rebirth}차 환생 완료!</b> 영구 공격력 +250% + 💎200 지급!`);
+      saveState(); renderUI();
     });
-
     container.querySelector('#ivGacha10').addEventListener('click', () => {
       if (state.gems < 100) {
         window.SFX.bad();
@@ -297,57 +281,44 @@ window.IdleVipGame = (() => {
       for (let i = 0; i < 10; i++) {
         let r = Math.random();
         let picked = GACHA_TABLE[0];
-        for (const item of GACHA_TABLE) {
-          r -= item.prob;
-          if (r <= 0) { picked = item; break; }
-        }
+        for (const item of GACHA_TABLE) { r -= item.prob; if (r <= 0) { picked = item; break; } }
         if (picked.mult > best.mult) best = picked;
         totalBoost *= 1 + (picked.mult - 1) * 0.22;
       }
       state.gachaMult = Math.min(1e9, state.gachaMult * totalBoost);
-      pushLog(`🎰 10연차 최고 획득: <span style="color:${best.color};font-weight:900;">[${best.tier}] ${best.name}</span>! (공격력 영구 증폭)`);
-      saveState();
-      renderUI();
+      if (best.mult >= 1.35) {
+        window.Juice.flash(arena, 'rgba(250,204,21,0.45)');
+        window.Juice.banner(arena, `✨ [${best.tier}] ${best.name}!`, best.color);
+      }
+      pushLog(`🎰 10연차 최고 획득: <span style="color:${best.color};font-weight:900;">[${best.tier}] ${best.name}</span>!`);
+      saveState(); renderUI();
     });
-
     container.querySelector('#ivCoupon').addEventListener('click', () => {
       window.SFX.gacha();
       if (!state.couponUsed) {
-        state.couponUsed = true;
-        state.gems += 777;
+        state.couponUsed = true; state.gems += 777;
         pushLog('🎁 쿠폰 <b>VIP777</b> 적용 완료! 💎 777 보석 즉시 지급!');
       } else {
         state.gems += 150;
-        pushLog('🎁 무료 보너스 💎 150 보석 지급! (진짜 과금 없음)');
+        pushLog('🎁 무료 보너스 💎 150 보석 지급!');
       }
-      saveState();
-      renderUI();
+      saveState(); renderUI();
     });
-
     container.querySelector('#ivResetBtn').addEventListener('click', () => {
-      state = defaultState();
-      saveState();
-      renderUI();
-      pushLog('🗑️ 세이브가 초기화되었습니다.');
+      state = defaultState(); saveState(); renderUI(); pushLog('🗑️ 세이브가 초기화되었습니다.');
     });
 
-    // Auto-battle loop
     let tickAccum = 0;
     timer = setInterval(() => {
+      if (ultCd > 0) ultCd = Math.max(0, ultCd - 0.22);
       tickAccum += 1 + state.spdLv * 0.35;
-      if (tickAccum >= 3) {
-        tickAccum = 0;
-        dealDamage(1);
-      }
+      if (tickAccum >= 3) { tickAccum = 0; dealDamage(1); }
+      else renderUI();
     }, 220);
 
     renderUI();
 
-    return {
-      destroy() {
-        if (timer) clearInterval(timer);
-      }
-    };
+    return { destroy() { if (timer) clearInterval(timer); } };
   }
 
   return { create };

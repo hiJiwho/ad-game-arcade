@@ -1,4 +1,4 @@
-// Game 1: 3D 게이트 러너 (Three.js WebGL Bridge Squad Runner)
+// Game 1: 3D 게이트 러너 PRO (Three.js WebGL — Weapon Barrels, Boss HP Bar, Juice Popups)
 window.GateRunner3DGame = (() => {
   function makeGateTexture(text, isGood) {
     const c = document.createElement('canvas');
@@ -7,11 +7,11 @@ window.GateRunner3DGame = (() => {
     const ctx = c.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 0, 160);
     if (isGood) {
-      grad.addColorStop(0, 'rgba(14, 165, 233, 0.85)');
-      grad.addColorStop(1, 'rgba(37, 99, 235, 0.65)');
+      grad.addColorStop(0, 'rgba(14, 165, 233, 0.88)');
+      grad.addColorStop(1, 'rgba(37, 99, 235, 0.68)');
     } else {
-      grad.addColorStop(0, 'rgba(244, 63, 94, 0.88)');
-      grad.addColorStop(1, 'rgba(159, 18, 57, 0.68)');
+      grad.addColorStop(0, 'rgba(244, 63, 94, 0.9)');
+      grad.addColorStop(1, 'rgba(159, 18, 57, 0.7)');
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 160);
@@ -37,8 +37,9 @@ window.GateRunner3DGame = (() => {
         <div class="hud-bar">
           <div class="hud-chip" id="gr3Stage">STAGE 1</div>
           <div class="hud-chip" id="gr3Squad" style="color:#7dd3fc;">병사: 6명</div>
-          <div class="hud-chip" id="gr3Prog">진행: 0%</div>
+          <div class="hud-chip" id="gr3Weapon" style="color:#fde047;">화력 Lv.1</div>
         </div>
+        <div class="stage-prog-bar"><div class="stage-prog-fill" id="gr3ProgFill" style="width:0%"></div></div>
         <div class="three-host" id="gr3Host" style="width:${W}px;height:${H}px;"></div>
       </div>
     `;
@@ -46,7 +47,8 @@ window.GateRunner3DGame = (() => {
     const host = container.querySelector('#gr3Host');
     const stageEl = container.querySelector('#gr3Stage');
     const squadEl = container.querySelector('#gr3Squad');
-    const progEl = container.querySelector('#gr3Prog');
+    const wepEl = container.querySelector('#gr3Weapon');
+    const progFill = container.querySelector('#gr3ProgFill');
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1228);
@@ -62,31 +64,28 @@ window.GateRunner3DGame = (() => {
     renderer.shadowMap.enabled = true;
     host.appendChild(renderer.domElement);
 
-    // Lights
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.1));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
     dirLight.position.set(6, 16, 10);
     dirLight.castShadow = true;
     scene.add(dirLight);
 
-    // 3D Bridge & Rails
     const ROAD_HALF = 4.2;
     const roadMesh = new THREE.Mesh(
       new THREE.BoxGeometry(ROAD_HALF * 2, 0.6, 90),
-      new THREE.MeshStandardMaterial({ color: 0x1e2948, roughness: 0.65, metalness: 0.15 })
+      new THREE.MeshStandardMaterial({ color: 0x1e2948, roughness: 0.6, metalness: 0.18 })
     );
     roadMesh.position.set(0, -0.3, -30);
     roadMesh.receiveShadow = true;
     scene.add(roadMesh);
 
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, roughness: 0.3 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, roughness: 0.25 });
     [-ROAD_HALF - 0.18, ROAD_HALF + 0.18].forEach((rx) => {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.7, 90), railMat);
       rail.position.set(rx, 0.35, -30);
       scene.add(rail);
     });
 
-    // Moving road stripes
     const stripes = [];
     const stripeGeo = new THREE.BoxGeometry(0.22, 0.04, 2.2);
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
@@ -97,22 +96,23 @@ window.GateRunner3DGame = (() => {
       stripes.push(s);
     }
 
-    // Shared geometries/materials
     const soldierGeo = new THREE.CapsuleGeometry(0.24, 0.42, 4, 8);
-    const soldierMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.3 });
-    const bulletGeo = new THREE.SphereGeometry(0.14, 6, 6);
+    const soldierMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4, roughness: 0.25 });
+    const bulletGeo = new THREE.SphereGeometry(0.15, 6, 6);
     const bulletMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-    const enemyGeo = new THREE.BoxGeometry(0.75, 0.95, 0.75);
-    const enemyMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, roughness: 0.4 });
+    const superBulletMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const enemyGeo = new THREE.BoxGeometry(0.76, 0.96, 0.76);
+    const enemyMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, roughness: 0.35 });
+    const barrelGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.05, 12);
+    const barrelMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, metalness: 0.45, roughness: 0.3 });
     const partGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
 
-    // Squad group
     const squadGroup = new THREE.Group();
     scene.add(squadGroup);
     const soldierMeshes = [];
 
     function syncSquadVisuals() {
-      const targetVis = Math.min(30, squad);
+      const targetVis = Math.min(32, squad);
       while (soldierMeshes.length < targetVis) {
         const m = new THREE.Mesh(soldierGeo, soldierMat);
         m.castShadow = true;
@@ -120,13 +120,11 @@ window.GateRunner3DGame = (() => {
         soldierMeshes.push(m);
       }
       while (soldierMeshes.length > targetVis) {
-        const m = soldierMeshes.pop();
-        squadGroup.remove(m);
+        squadGroup.remove(soldierMeshes.pop());
       }
       soldierMeshes.forEach((m, i) => {
-        if (i === 0) {
-          m.position.set(0, 0.5, 0);
-        } else {
+        if (i === 0) m.position.set(0, 0.5, 0);
+        else {
           const ring = Math.ceil(Math.sqrt(i));
           const a = i * 2.399;
           const r = Math.min(1.65, ring * 0.36);
@@ -137,6 +135,7 @@ window.GateRunner3DGame = (() => {
 
     let stage = 1;
     let squad = 6;
+    let weaponLv = 1;
     let playerX = 0;
     let targetX = 0;
     const playerZ = 3.2;
@@ -153,6 +152,7 @@ window.GateRunner3DGame = (() => {
     let bullets = [];
     let gates = [];
     let enemies = [];
+    let barrels = [];
     let particles = [];
     let boss = null;
     const keys = { left: false, right: false };
@@ -175,24 +175,24 @@ window.GateRunner3DGame = (() => {
       bullets.forEach((b) => scene.remove(b.mesh));
       gates.forEach((g) => scene.remove(g.mesh));
       enemies.forEach((e) => scene.remove(e.mesh));
+      barrels.forEach((b) => scene.remove(b.mesh));
       particles.forEach((p) => scene.remove(p.mesh));
       if (boss) scene.remove(boss.mesh);
-      bullets = [];
-      gates = [];
-      enemies = [];
-      particles = [];
-      boss = null;
+      bullets = []; gates = []; enemies = []; barrels = []; particles = []; boss = null;
     }
 
     function resetStage(nextStage) {
       clearEntities();
       stage = nextStage;
       squad = Math.max(6, Math.min(24, 4 + stage * 2));
+      weaponLv = 1;
       distance = 0;
       stageLength = 2400 + stage * 450;
       state = 'playing';
       spawnTimer = 22;
       stageEl.textContent = `STAGE ${stage}`;
+      wepEl.textContent = `화력 Lv.${weaponLv}`;
+      progFill.style.width = '0%';
       syncSquadVisuals();
       removeOverlay();
       window.Arcade.updateScore('gateRunner', stage);
@@ -229,7 +229,8 @@ window.GateRunner3DGame = (() => {
     }
 
     function spawnWave() {
-      if (Math.random() < 0.58) {
+      const roll = Math.random();
+      if (roll < 0.52) {
         const pairId = Math.random();
         const leftGood = Math.random() < 0.5;
         [-ROAD_HALF / 2, ROAD_HALF / 2].forEach((gx, idx) => {
@@ -259,6 +260,14 @@ window.GateRunner3DGame = (() => {
           gObj.mesh = mesh;
           gates.push(gObj);
         });
+      } else if (roll < 0.72) {
+        // Bonus Gold Weapon Barrel!
+        const bx = (Math.random() - 0.5) * (ROAD_HALF * 1.3);
+        const m = new THREE.Mesh(barrelGeo, barrelMat);
+        m.position.set(bx, 0.55, -48);
+        m.castShadow = true;
+        scene.add(m);
+        barrels.push({ mesh: m, hp: 5 + stage * 3, speed: 0.24 });
       } else {
         const count = 4 + Math.floor(Math.random() * 4);
         const cx = (Math.random() - 0.5) * (ROAD_HALF * 1.3);
@@ -276,27 +285,26 @@ window.GateRunner3DGame = (() => {
     }
 
     function spawnBoss() {
-      const hp = Math.floor(65 + stage * 55 + squad * 2.2);
+      const hp = Math.floor(70 + stage * 60 + squad * 2.4);
       const group = new THREE.Group();
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 3.0, 2.2),
-        new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x450a0a, roughness: 0.35 })
+        new THREE.BoxGeometry(2.7, 3.1, 2.2),
+        new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x450a0a, roughness: 0.3 })
       );
-      body.position.y = 1.5;
+      body.position.y = 1.55;
       body.castShadow = true;
       group.add(body);
-
-      const hornGeo = new THREE.ConeGeometry(0.35, 1.1, 6);
-      const hornMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5 });
+      const hornGeo = new THREE.ConeGeometry(0.36, 1.15, 6);
+      const hornMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.55 });
       [-0.85, 0.85].forEach((hx) => {
         const h = new THREE.Mesh(hornGeo, hornMat);
-        h.position.set(hx, 3.35, 0);
+        h.position.set(hx, 3.4, 0);
         group.add(h);
       });
-
       group.position.set(0, 0, -44);
       scene.add(group);
       boss = { mesh: group, hp, maxHp: hp, speed: 0.12 };
+      window.Juice.banner(host, '⚠️ 거대 3D 보스 출현!', '#fda4af');
       window.SFX.bad();
     }
 
@@ -309,19 +317,21 @@ window.GateRunner3DGame = (() => {
       else if (g.op === 'sub') squad -= g.val;
       else if (g.op === 'div') squad = Math.floor(squad / g.val);
 
-      squad = Math.min(250, squad);
-      if (squad >= prev) {
+      squad = Math.min(260, squad);
+      const diff = squad - prev;
+      if (diff >= 0) {
         window.SFX.good();
-        burst(playerX, 0.8, playerZ, 0x38bdf8, 14);
+        burst(playerX, 0.8, playerZ, 0x38bdf8, 16);
+        window.Juice.floatText(host, `+${diff} 병사!`, 50, 68, '#7dd3fc');
       } else {
         window.SFX.bad();
         shake = 0.45;
-        burst(playerX, 0.8, playerZ, 0xf43f5e, 14);
+        burst(playerX, 0.8, playerZ, 0xf43f5e, 16);
+        window.Juice.flash(host, 'rgba(244,63,94,0.32)');
+        window.Juice.floatText(host, `${diff} 병사`, 50, 68, '#fda4af');
       }
       if (squad <= 0) {
-        squad = 0;
-        syncSquadVisuals();
-        triggerGameOver();
+        squad = 0; syncSquadVisuals(); triggerGameOver();
       } else {
         syncSquadVisuals();
       }
@@ -333,7 +343,7 @@ window.GateRunner3DGame = (() => {
       window.SFX.boom();
       showOverlay(
         '💀 부대 전멸!',
-        `STAGE ${stage}에서 3D 병사들이 모두 쓰러졌습니다.<br/>파란 게이트를 쏴서 숫자를 키워 보세요!`,
+        `STAGE ${stage}에서 3D 병사들이 모두 쓰러졌습니다.<br/>황금 드럼통을 부수면 화력이 업그레이드돼요!`,
         '다시 도전하기',
         () => resetStage(stage)
       );
@@ -343,10 +353,11 @@ window.GateRunner3DGame = (() => {
       if (state !== 'playing') return;
       state = 'clear';
       window.SFX.levelUp();
+      window.Juice.flash(host, 'rgba(250,204,21,0.45)');
       window.Arcade.updateScore('gateRunner', stage + 1);
       showOverlay(
         `🏆 STAGE ${stage} 보스 격파!`,
-        `생존 병사 ${squad}명으로 3D 보스를 무찔렀습니다!`,
+        `생존 병사 ${squad}명 · 화력 Lv.${weaponLv}로 3D 보스를 완파했습니다!`,
         `STAGE ${stage + 1} 출발 ▶`,
         () => resetStage(stage + 1)
       );
@@ -362,14 +373,14 @@ window.GateRunner3DGame = (() => {
       playerX += (targetX - playerX) * 0.22;
       squadGroup.position.set(playerX, 0, playerZ);
 
-      // Running bounce animation
       soldierMeshes.forEach((m, i) => {
-        m.position.y = 0.5 + Math.abs(Math.sin(frame * 0.25 + i)) * 0.16;
+        const hop = Math.abs(Math.sin(frame * 0.26 + i));
+        m.position.y = 0.5 + hop * 0.18;
+        m.scale.set(1 + (1 - hop) * 0.08, 0.92 + hop * 0.14, 1 + (1 - hop) * 0.08);
       });
 
-      // Scroll stripes
       stripes.forEach((s) => {
-        s.position.z += 0.38;
+        s.position.z += 0.4;
         if (s.position.z > 10) s.position.z -= 70;
       });
 
@@ -378,50 +389,66 @@ window.GateRunner3DGame = (() => {
         spawnTimer--;
         if (spawnTimer <= 0 && distance < stageLength - 260) {
           spawnWave();
-          spawnTimer = Math.max(46, 76 - stage * 3);
+          spawnTimer = Math.max(44, 74 - stage * 3);
         }
         if (distance >= stageLength) spawnBoss();
       }
 
       // Auto-shoot
       shootTimer--;
-      const delay = Math.max(4, 12 - Math.floor(Math.sqrt(squad)));
+      const delay = Math.max(3, 12 - Math.floor(Math.sqrt(squad)) - weaponLv);
       if (shootTimer <= 0 && squad > 0) {
         shootTimer = delay;
-        const volleys = Math.min(5, 1 + Math.floor(squad / 12));
-        const dmg = 1 + Math.floor(squad / 16);
+        const volleys = Math.min(6, 1 + Math.floor(squad / 12) + Math.floor(weaponLv / 2));
+        const dmg = (1 + Math.floor(squad / 16)) * weaponLv;
+        const mat = weaponLv >= 2 ? superBulletMat : bulletMat;
         for (let i = 0; i < volleys; i++) {
-          const offset = (i - (volleys - 1) / 2) * 0.42;
-          const m = new THREE.Mesh(bulletGeo, bulletMat);
+          const offset = (i - (volleys - 1) / 2) * 0.4;
+          const m = new THREE.Mesh(bulletGeo, mat);
           m.position.set(playerX + offset, 0.75, playerZ - 0.7);
           scene.add(m);
           bullets.push({ mesh: m, dmg });
         }
-        if (Math.random() < 0.28) window.SFX.shoot();
+        if (Math.random() < 0.25) window.SFX.shoot();
       }
 
-      // Update bullets
+      // Bullets
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        b.mesh.position.z -= 1.05;
-        if (b.mesh.position.z < -55) {
-          scene.remove(b.mesh);
-          bullets.splice(i, 1);
-          continue;
-        }
+        b.mesh.position.z -= 1.1;
+        if (b.mesh.position.z < -55) { scene.remove(b.mesh); bullets.splice(i, 1); continue; }
         let hit = false;
+
         for (const g of gates) {
           if (!g.used && g.shootable &&
               Math.abs(b.mesh.position.z - g.mesh.position.z) < 0.7 &&
               Math.abs(b.mesh.position.x - g.x) < g.w / 2) {
             if (g.op === 'add') g.val += 1;
-            else if (g.op === 'sub') {
-              g.val -= 1;
-              if (g.val <= 0) { g.op = 'add'; g.val = 1; }
-            }
+            else if (g.op === 'sub') { g.val -= 1; if (g.val <= 0) { g.op = 'add'; g.val = 1; } }
             updateGateVisual(g);
             burst(b.mesh.position.x, 1.2, g.mesh.position.z, 0xfde047, 3);
             hit = true;
+            break;
+          }
+        }
+        if (hit) { scene.remove(b.mesh); bullets.splice(i, 1); continue; }
+
+        for (let k = barrels.length - 1; k >= 0; k--) {
+          const br = barrels[k];
+          if (Math.abs(b.mesh.position.z - br.mesh.position.z) < 0.8 &&
+              Math.abs(b.mesh.position.x - br.mesh.position.x) < 0.8) {
+            br.hp -= b.dmg;
+            hit = true;
+            burst(br.mesh.position.x, 0.7, br.mesh.position.z, 0xfacc15, 4);
+            if (br.hp <= 0) {
+              weaponLv = Math.min(5, weaponLv + 1);
+              wepEl.textContent = `🔥 화력 Lv.${weaponLv}`;
+              window.SFX.levelUp();
+              window.Juice.banner(host, `🔫 화력 UP! Lv.${weaponLv}`, '#fde047');
+              burst(br.mesh.position.x, 0.8, br.mesh.position.z, 0xfacc15, 18);
+              scene.remove(br.mesh);
+              barrels.splice(k, 1);
+            }
             break;
           }
         }
@@ -445,14 +472,14 @@ window.GateRunner3DGame = (() => {
         }
         if (hit) { scene.remove(b.mesh); bullets.splice(i, 1); continue; }
 
-        if (boss && Math.abs(b.mesh.position.z - boss.mesh.position.z) < 1.6 &&
-            Math.abs(b.mesh.position.x - boss.mesh.position.x) < 1.6) {
+        if (boss && Math.abs(b.mesh.position.z - boss.mesh.position.z) < 1.65 &&
+            Math.abs(b.mesh.position.x - boss.mesh.position.x) < 1.65) {
           boss.hp -= b.dmg;
           scene.remove(b.mesh);
           bullets.splice(i, 1);
           burst(b.mesh.position.x, 1.5, boss.mesh.position.z + 1.1, 0xfacc15, 4);
           if (boss.hp <= 0) {
-            burst(boss.mesh.position.x, 1.8, boss.mesh.position.z, 0xfacc15, 30);
+            burst(boss.mesh.position.x, 1.8, boss.mesh.position.z, 0xfacc15, 34);
             scene.remove(boss.mesh);
             boss = null;
             triggerClear();
@@ -460,7 +487,15 @@ window.GateRunner3DGame = (() => {
         }
       }
 
-      // Update gates
+      // Barrels
+      for (let i = barrels.length - 1; i >= 0; i--) {
+        const br = barrels[i];
+        br.mesh.position.z += br.speed;
+        br.mesh.rotation.y += 0.08;
+        if (br.mesh.position.z > 10) { scene.remove(br.mesh); barrels.splice(i, 1); }
+      }
+
+      // Gates
       for (let i = gates.length - 1; i >= 0; i--) {
         const g = gates[i];
         g.mesh.position.z += 0.34;
@@ -468,17 +503,14 @@ window.GateRunner3DGame = (() => {
           applyGate(g);
           g.mesh.visible = false;
         }
-        if (g.mesh.position.z > 10) {
-          scene.remove(g.mesh);
-          gates.splice(i, 1);
-        }
+        if (g.mesh.position.z > 10) { scene.remove(g.mesh); gates.splice(i, 1); }
       }
 
-      // Update enemies
+      // Enemies
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.mesh.position.z += e.speed;
-        e.mesh.rotation.y += 0.05;
+        e.mesh.rotation.y += 0.06;
         if (Math.abs(e.mesh.position.z - playerZ) < 1.1 && Math.abs(e.mesh.position.x - playerX) < 1.25) {
           squad -= Math.max(1, Math.ceil(e.hp / 2));
           scene.remove(e.mesh);
@@ -498,15 +530,17 @@ window.GateRunner3DGame = (() => {
       if (boss) {
         boss.mesh.position.z += boss.speed;
         boss.mesh.position.x += (playerX - boss.mesh.position.x) * 0.03;
-        boss.mesh.position.y = Math.abs(Math.sin(frame * 0.14)) * 0.35;
+        boss.mesh.position.y = Math.abs(Math.sin(frame * 0.14)) * 0.38;
+        progFill.style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+        progFill.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
         if (boss.mesh.position.z >= playerZ - 1.4) {
-          squad = 0;
-          syncSquadVisuals();
-          triggerGameOver();
+          squad = 0; syncSquadVisuals(); triggerGameOver();
         }
+      } else {
+        progFill.style.width = `${Math.min(100, (distance / stageLength) * 100)}%`;
+        progFill.style.background = 'linear-gradient(90deg, #38bdf8, #a855f7, #facc15)';
       }
 
-      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.mesh.position.x += p.vx;
@@ -514,13 +548,9 @@ window.GateRunner3DGame = (() => {
         p.mesh.position.z += p.vz;
         p.vy -= 0.015;
         p.life--;
-        if (p.life <= 0) {
-          scene.remove(p.mesh);
-          particles.splice(i, 1);
-        }
+        if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
       }
 
-      // Camera shake
       if (shake > 0.01) {
         camera.position.x = (Math.random() - 0.5) * shake;
         camera.position.y = 7.2 + (Math.random() - 0.5) * shake;
@@ -531,8 +561,6 @@ window.GateRunner3DGame = (() => {
       }
 
       squadEl.textContent = `병사: ${squad}명`;
-      const pct = Math.min(100, Math.floor((distance / stageLength) * 100));
-      progEl.textContent = boss ? `👹 BOSS HP: ${boss.hp}` : `진행: ${pct}%`;
     }
 
     function loop() {

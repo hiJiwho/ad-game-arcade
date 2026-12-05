@@ -1,9 +1,11 @@
-// Game 14: 강아지 지켜! (Save the Doge — Draw-a-Shield Bee Defense)
+// Game 14: 강아지 지켜! PRO (Save the Doge — 5 Stages, Impact Sparks, Star Rating)
 window.SaveTheDogGame = (() => {
   const STAGES = [
-    { dog: { x: 220, y: 370 }, hives: [{ x: 220, y: 95 }], bees: 10, ink: 140 },
-    { dog: { x: 220, y: 360 }, hives: [{ x: 95, y: 110 }, { x: 345, y: 110 }], bees: 14, ink: 170 },
-    { dog: { x: 220, y: 270 }, hives: [{ x: 85, y: 95 }, { x: 355, y: 95 }, { x: 220, y: 460 }], bees: 16, ink: 210 }
+    { dog: { x: 220, y: 375 }, hives: [{ x: 220, y: 90 }], bees: 10, ink: 140 },
+    { dog: { x: 220, y: 360 }, hives: [{ x: 90, y: 105 }, { x: 350, y: 105 }], bees: 14, ink: 170 },
+    { dog: { x: 220, y: 270 }, hives: [{ x: 85, y: 90 }, { x: 355, y: 90 }, { x: 220, y: 465 }], bees: 16, ink: 210 },
+    { dog: { x: 130, y: 340 }, hives: [{ x: 340, y: 100 }, { x: 340, y: 380 }], bees: 18, ink: 185 },
+    { dog: { x: 220, y: 260 }, hives: [{ x: 75, y: 90 }, { x: 365, y: 90 }, { x: 75, y: 440 }, { x: 365, y: 440 }], bees: 22, ink: 230 }
   ];
 
   function create(container) {
@@ -32,7 +34,9 @@ window.SaveTheDogGame = (() => {
     let drawing = false;
     let strokePts = [];
     let bees = [];
-    let state = 'draw'; // draw | defend | end
+    let sparks = [];
+    let shake = 0;
+    let state = 'draw';
     let defendFrames = 5 * 60;
     let destroyed = false;
     let rafId = null;
@@ -44,6 +48,8 @@ window.SaveTheDogGame = (() => {
       cfg = STAGES[(num - 1) % STAGES.length];
       strokePts = [];
       bees = [];
+      sparks = [];
+      shake = 0;
       state = 'draw';
       defendFrames = 5 * 60;
       stageEl.textContent = `STAGE ${stageNum}`;
@@ -79,39 +85,43 @@ window.SaveTheDogGame = (() => {
     }
 
     function distToSegment(px, py, x1, y1, x2, y2) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
+      const dx = x2 - x1, dy = y2 - y1;
       const len2 = dx * dx + dy * dy || 1;
       const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
-      const cx = x1 + t * dx;
-      const cy = y1 + t * dy;
+      const cx = x1 + t * dx, cy = y1 + t * dy;
       return { d: Math.hypot(px - cx, py - cy), cx, cy };
     }
 
     function update() {
+      if (shake > 0.2) shake *= 0.85;
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.life--;
+        if (s.life <= 0) sparks.splice(i, 1);
+      }
+
       if (state !== 'defend') return;
       defendFrames--;
       timerEl.textContent = `🐝 벌떼 공격 방어 중: ${(defendFrames / 60).toFixed(1)}초`;
 
       if (defendFrames <= 0) {
+        const inkPct = Math.round(((cfg.ink - strokePts.length) / cfg.ink) * 100);
+        const stars = inkPct >= 55 ? '★★★' : inkPct >= 25 ? '★★☆' : '★☆☆';
         window.Arcade.updateScore('saveTheDog', stageNum + 1);
-        showEnd(true, '🐶 강아지 방어 성공!', `STAGE ${stageNum} 벌떼의 맹공을 완벽하게 막아냈습니다!`, `STAGE ${stageNum + 1} 도전 ▶`, () => loadStage(stageNum + 1));
+        showEnd(true, `🐶 방어 성공! ${stars}`, `STAGE ${stageNum} 남은 잉크 ${inkPct}%로 벌떼를 완벽히 막아냈습니다!`, `STAGE ${stageNum + 1} 도전 ▶`, () => loadStage(stageNum + 1));
         return;
       }
 
       for (const b of bees) {
         const ang = Math.atan2(cfg.dog.y - b.y, cfg.dog.x - b.x);
-        b.vx += Math.cos(ang) * 0.38 + (Math.random() - 0.5) * 0.45;
-        b.vy += Math.sin(ang) * 0.38 + (Math.random() - 0.5) * 0.45;
+        b.vx += Math.cos(ang) * 0.39 + (Math.random() - 0.5) * 0.45;
+        b.vy += Math.sin(ang) * 0.39 + (Math.random() - 0.5) * 0.45;
         const sp = Math.hypot(b.vx, b.vy);
-        if (sp > 5.2) { b.vx = (b.vx / sp) * 5.2; b.vy = (b.vy / sp) * 5.2; }
-        b.x += b.vx;
-        b.y += b.vy;
+        if (sp > 5.4) { b.vx = (b.vx / sp) * 5.4; b.vy = (b.vy / sp) * 5.4; }
+        b.x += b.vx; b.y += b.vy;
 
-        // Bounce off drawn shield segments
         for (let i = 0; i < strokePts.length - 1; i++) {
-          const a = strokePts[i];
-          const c = strokePts[i + 1];
+          const a = strokePts[i], c = strokePts[i + 1];
           const res = distToSegment(b.x, b.y, a.x, a.y, c.x, c.y);
           if (res.d < 13) {
             const nx = (b.x - res.cx) / (res.d || 0.1);
@@ -121,14 +131,14 @@ window.SaveTheDogGame = (() => {
             const dot = b.vx * nx + b.vy * ny;
             b.vx = (b.vx - 2 * dot * nx) * 0.85;
             b.vy = (b.vy - 2 * dot * ny) * 0.85;
+            shake = 2.5;
+            sparks.push({ x: res.cx, y: res.cy, vx: nx * 2.5, vy: ny * 2.5, life: 12 });
           }
         }
 
-        // Walls
         if (b.x < 10 || b.x > W - 10) b.vx *= -1;
         if (b.y < 10 || b.y > H - 10) b.vy *= -1;
 
-        // Sting Doge!
         if (Math.hypot(b.x - cfg.dog.x, b.y - cfg.dog.y) < 26) {
           showEnd(false, '😭 앗! 강아지가 벌에 쏘였습니다!', '강아지를 빈틈없이 둘러싸는 방어벽을 그려보세요!', '다시 지키기', () => loadStage(stageNum));
           return;
@@ -137,26 +147,21 @@ window.SaveTheDogGame = (() => {
     }
 
     function draw() {
+      ctx.save();
+      if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       ctx.fillStyle = '#111a32';
       ctx.fillRect(0, 0, W, H);
-
-      // Ground
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(0, H - 30, W, 30);
 
-      // Hives
       ctx.font = '32px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (const h of cfg.hives) {
-        ctx.fillText('🍯', h.x, h.y);
-      }
+      for (const h of cfg.hives) ctx.fillText('🍯', h.x, h.y);
 
-      // Doge
       ctx.font = '38px sans-serif';
       ctx.fillText(state === 'end' && defendFrames > 0 ? '🤕' : '🐶', cfg.dog.x, cfg.dog.y);
 
-      // Drawn barrier
       if (strokePts.length > 1) {
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 10;
@@ -168,9 +173,18 @@ window.SaveTheDogGame = (() => {
         ctx.stroke();
       }
 
-      // Bees
+      ctx.fillStyle = '#fde047';
+      for (const s of sparks) {
+        ctx.globalAlpha = s.life / 12;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
       ctx.font = '20px sans-serif';
       for (const b of bees) ctx.fillText('🐝', b.x, b.y);
+      ctx.restore();
     }
 
     function loop() {
@@ -187,11 +201,7 @@ window.SaveTheDogGame = (() => {
       return { x: ((cx - rect.left) / rect.width) * W, y: ((cy - rect.top) / rect.height) * H };
     }
 
-    const onDown = (e) => {
-      if (state !== 'draw') return;
-      drawing = true;
-      strokePts = [getPos(e)];
-    };
+    const onDown = (e) => { if (state !== 'draw') return; drawing = true; strokePts = [getPos(e)]; };
     const onMove = (e) => {
       if (!drawing || state !== 'draw') return;
       const p = getPos(e);
@@ -202,11 +212,7 @@ window.SaveTheDogGame = (() => {
         inkEl.textContent = `잉크: ${pct}%`;
       }
     };
-    const onUp = () => {
-      if (!drawing) return;
-      drawing = false;
-      if (strokePts.length > 2) startDefense();
-    };
+    const onUp = () => { if (!drawing) return; drawing = false; if (strokePts.length > 2) startDefense(); };
 
     canvas.addEventListener('mousedown', onDown);
     window.addEventListener('mousemove', onMove);

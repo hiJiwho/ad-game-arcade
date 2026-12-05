@@ -1,4 +1,4 @@
-// Game 5: 3D 탕탕 웨이브 (Three.js Top-Down Action Survivor)
+// Game 5: 3D 탕탕 웨이브 PRO (Mini Survivor 3D — XP Bar, Magnet Bombs, Boss Waves, Juice)
 window.MiniSurvivor3DGame = (() => {
   const SKILLS = [
     { id: 'multishot', emoji: '🔫', name: '멀티샷 +1', desc: '동시 발사 투사체 증가' },
@@ -18,10 +18,11 @@ window.MiniSurvivor3DGame = (() => {
       <div class="canvas-wrap">
         <div class="hud-bar">
           <div class="hud-chip" id="ms3Time">⏱️ 0초</div>
-          <div class="hud-chip" id="ms3Lv">Lv.1</div>
+          <div class="hud-chip" id="ms3Lv" style="color:#fde047;">Lv.1</div>
           <div class="hud-chip" id="ms3Kills">💀 0킬</div>
-          <div class="hud-chip" id="ms3Hp">❤️ 100/100</div>
+          <div class="hud-chip" id="ms3Hp" style="color:#86efac;">❤️ 100/100</div>
         </div>
+        <div class="stage-prog-bar"><div class="stage-prog-fill" id="ms3XpFill" style="width:0%"></div></div>
         <div class="three-host" id="ms3Host" style="width:${W}px;height:${H}px;"></div>
       </div>
     `;
@@ -31,6 +32,7 @@ window.MiniSurvivor3DGame = (() => {
     const lvEl = container.querySelector('#ms3Lv');
     const killEl = container.querySelector('#ms3Kills');
     const hpEl = container.querySelector('#ms3Hp');
+    const xpFill = container.querySelector('#ms3XpFill');
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1122);
@@ -45,13 +47,12 @@ window.MiniSurvivor3DGame = (() => {
     renderer.shadowMap.enabled = true;
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.1));
-    const dl = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.15));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.25);
     dl.position.set(8, 20, 10);
     dl.castShadow = true;
     scene.add(dl);
 
-    // Arena floor + grid
     const ARENA = 14;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(ARENA * 2.4, ARENA * 2.4),
@@ -62,7 +63,6 @@ window.MiniSurvivor3DGame = (() => {
     scene.add(floor);
     scene.add(new THREE.GridHelper(ARENA * 2.2, 22, 0x1e3a8a, 0x1e293b));
 
-    // Hero mesh
     const heroMesh = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.42, 0.55, 4, 10),
       new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1, roughness: 0.25 })
@@ -71,18 +71,22 @@ window.MiniSurvivor3DGame = (() => {
     heroMesh.castShadow = true;
     scene.add(heroMesh);
 
-    const bulletGeo = new THREE.SphereGeometry(0.18, 6, 6);
+    const bulletGeo = new THREE.SphereGeometry(0.19, 6, 6);
     const bulletMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
     const mobGeo = new THREE.BoxGeometry(0.8, 0.85, 0.8);
-    const eliteGeo = new THREE.OctahedronGeometry(0.75, 0);
+    const eliteGeo = new THREE.OctahedronGeometry(0.78, 0);
+    const bossGeo = new THREE.DodecahedronGeometry(1.35, 0);
     const mobMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4 });
     const eliteMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x581c87, roughness: 0.3 });
+    const bossMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, roughness: 0.25 });
     const gemGeo = new THREE.OctahedronGeometry(0.24, 0);
     const gemMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x166534 });
     const goldGemMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e });
-    const bladeGeo = new THREE.BoxGeometry(0.45, 0.14, 0.45);
+    const magnetGeo = new THREE.TorusGeometry(0.32, 0.1, 8, 16);
+    const magnetMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const bladeGeo = new THREE.BoxGeometry(0.48, 0.14, 0.48);
     const bladeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, metalness: 0.6 });
-    const boltGeo = new THREE.CylinderGeometry(0.14, 0.14, 14, 6);
+    const boltGeo = new THREE.CylinderGeometry(0.15, 0.15, 14, 6);
     const boltMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 });
 
     let destroyed = false;
@@ -90,20 +94,18 @@ window.MiniSurvivor3DGame = (() => {
     let state = 'playing';
     let frame = 0;
     let kills = 0;
+    let magnetAllTimer = 0;
 
     const p = {
-      x: 0, z: 0,
-      hp: 100, maxHp: 100,
-      speed: 0.16,
-      xp: 0, nextXp: 8, level: 1,
-      multishot: 1, fireDelay: 22,
-      blades: 0, lightning: 0,
-      magnet: 3.4, invuln: 0
+      x: 0, z: 0, hp: 100, maxHp: 100, speed: 0.16,
+      xp: 0, nextXp: 8, level: 1, multishot: 1, fireDelay: 22,
+      blades: 0, lightning: 0, magnet: 3.4, invuln: 0
     };
 
     let bullets = [];
     let enemies = [];
     let gems = [];
+    let pickups = [];
     let bladeMeshes = [];
     let bolts = [];
 
@@ -188,25 +190,30 @@ window.MiniSurvivor3DGame = (() => {
       ov.querySelector('#ms3Retry').addEventListener('click', () => window.Arcade.openGame('miniSurvivor'));
     }
 
-    function spawnEnemy() {
+    function spawnEnemy(forceBoss = false) {
       const sec = Math.floor(frame / 60);
       const a = Math.random() * Math.PI * 2;
       const r = 11 + Math.random() * 3;
-      const isElite = sec > 15 && Math.random() < 0.14;
-      const mesh = new THREE.Mesh(isElite ? eliteGeo : mobGeo, isElite ? eliteMat : mobMat);
+      const isElite = !forceBoss && sec > 15 && Math.random() < 0.14;
+      const geo = forceBoss ? bossGeo : isElite ? eliteGeo : mobGeo;
+      const mat = forceBoss ? bossMat : isElite ? eliteMat : mobMat;
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(
         Math.max(-ARENA, Math.min(ARENA, p.x + Math.cos(a) * r)),
-        isElite ? 0.85 : 0.45,
+        forceBoss ? 1.35 : isElite ? 0.85 : 0.45,
         Math.max(-ARENA, Math.min(ARENA, p.z + Math.sin(a) * r))
       );
       mesh.castShadow = true;
       scene.add(mesh);
       enemies.push({
         mesh,
-        hp: isElite ? 12 + Math.floor(sec / 4) : 2 + Math.floor(sec / 12),
-        speed: (isElite ? 0.055 : 0.072) + Math.min(0.05, sec * 0.0006),
-        xp: isElite ? 5 : 1
+        hp: forceBoss ? 40 + sec : isElite ? 12 + Math.floor(sec / 4) : 2 + Math.floor(sec / 12),
+        speed: (forceBoss ? 0.052 : isElite ? 0.056 : 0.072) + Math.min(0.05, sec * 0.0006),
+        xp: forceBoss ? 15 : isElite ? 5 : 1,
+        isBoss: forceBoss,
+        isElite
       });
+      if (forceBoss) window.Juice.banner(host, '👹 3D 웨이브 보스 출현!', '#fb923c');
     }
 
     function killEnemy(idx) {
@@ -217,16 +224,33 @@ window.MiniSurvivor3DGame = (() => {
       gm.position.set(e.mesh.position.x, 0.35, e.mesh.position.z);
       scene.add(gm);
       gems.push({ mesh: gm, xp: e.xp });
+
+      // Boss or lucky elite drops Magnet Bomb!
+      if (e.isBoss || (e.isElite && Math.random() < 0.35)) {
+        const pm = new THREE.Mesh(magnetGeo, magnetMat);
+        pm.position.set(e.mesh.position.x + 0.6, 0.45, e.mesh.position.z);
+        scene.add(pm);
+        pickups.push({ mesh: pm });
+      }
+      if (e.isBoss) {
+        window.SFX.smash();
+        window.Juice.banner(host, '🏆 웨이브 보스 격파!', '#fde047');
+      } else if (Math.random() < 0.3) {
+        window.SFX.hit();
+      }
       scene.remove(e.mesh);
       enemies.splice(idx, 1);
-      if (Math.random() < 0.3) window.SFX.hit();
     }
 
     function update() {
       if (state !== 'playing') return;
       frame++;
       const sec = Math.floor(frame / 60);
-      if (frame % 60 === 0) window.Arcade.updateScore('miniSurvivor', sec);
+      if (frame % 60 === 0) {
+        window.Arcade.updateScore('miniSurvivor', sec);
+        if (sec > 0 && sec % 30 === 0) spawnEnemy(true);
+      }
+      if (magnetAllTimer > 0) magnetAllTimer--;
 
       let vx = 0, vz = 0;
       if (keys.ArrowLeft || keys.a || keys.A) vx -= 1;
@@ -244,22 +268,16 @@ window.MiniSurvivor3DGame = (() => {
       camera.position.z += (p.z * 0.65 + 12 - camera.position.z) * 0.1;
       camera.lookAt(p.x * 0.65, 0, p.z * 0.65);
 
-      if (p.invuln > 0) {
-        p.invuln--;
-        heroMesh.visible = frame % 4 < 2;
-      } else {
-        heroMesh.visible = true;
-      }
+      if (p.invuln > 0) { p.invuln--; heroMesh.visible = frame % 4 < 2; }
+      else heroMesh.visible = true;
 
-      // Spawn
       spawnCd--;
       if (spawnCd <= 0) {
         const batch = 1 + Math.floor(sec / 20);
-        for (let i = 0; i < batch; i++) spawnEnemy();
+        for (let i = 0; i < batch; i++) spawnEnemy(false);
         spawnCd = Math.max(12, 40 - Math.floor(sec * 0.4));
       }
 
-      // Auto shoot
       shootCd--;
       if (shootCd <= 0 && enemies.length > 0) {
         shootCd = p.fireDelay;
@@ -274,12 +292,11 @@ window.MiniSurvivor3DGame = (() => {
           const m = new THREE.Mesh(bulletGeo, bulletMat);
           m.position.set(p.x, 0.7, p.z);
           scene.add(m);
-          bullets.push({ mesh: m, vx: Math.cos(a) * 0.42, vz: Math.sin(a) * 0.42, life: 55 });
+          bullets.push({ mesh: m, vx: Math.cos(a) * 0.44, vz: Math.sin(a) * 0.44, life: 55 });
         }
         if (Math.random() < 0.25) window.SFX.shoot();
       }
 
-      // Blades
       bladeAngle += 0.09;
       bladeMeshes.forEach((bm, idx) => {
         const a = bladeAngle + (idx * Math.PI * 2) / bladeMeshes.length;
@@ -287,14 +304,13 @@ window.MiniSurvivor3DGame = (() => {
         bm.rotation.y += 0.25;
         for (let j = enemies.length - 1; j >= 0; j--) {
           const e = enemies[j];
-          if ((bm.position.x - e.mesh.position.x) ** 2 + (bm.position.z - e.mesh.position.z) ** 2 < 0.9) {
+          if ((bm.position.x - e.mesh.position.x) ** 2 + (bm.position.z - e.mesh.position.z) ** 2 < 1.0) {
             e.hp -= 0.45;
             if (e.hp <= 0) killEnemy(j);
           }
         }
       });
 
-      // Lightning
       if (p.lightning > 0) {
         lightningCd--;
         if (lightningCd <= 0 && enemies.length > 0) {
@@ -314,16 +330,14 @@ window.MiniSurvivor3DGame = (() => {
         }
       }
 
-      // Bullets
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        b.mesh.position.x += b.vx;
-        b.mesh.position.z += b.vz;
-        b.life--;
+        b.mesh.position.x += b.vx; b.mesh.position.z += b.vz; b.life--;
         if (b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); continue; }
         for (let j = enemies.length - 1; j >= 0; j--) {
           const e = enemies[j];
-          if ((b.mesh.position.x - e.mesh.position.x) ** 2 + (b.mesh.position.z - e.mesh.position.z) ** 2 < 0.72) {
+          const hitR = e.isBoss ? 1.8 : 0.76;
+          if ((b.mesh.position.x - e.mesh.position.x) ** 2 + (b.mesh.position.z - e.mesh.position.z) ** 2 < hitR) {
             e.hp -= 1.6;
             scene.remove(b.mesh);
             bullets.splice(i, 1);
@@ -333,17 +347,30 @@ window.MiniSurvivor3DGame = (() => {
         }
       }
 
-      // Enemies
       for (const e of enemies) {
         const a = Math.atan2(p.z - e.mesh.position.z, p.x - e.mesh.position.x);
         e.mesh.position.x += Math.cos(a) * e.speed;
         e.mesh.position.z += Math.sin(a) * e.speed;
         e.mesh.rotation.y += 0.05;
-        if ((e.mesh.position.x - p.x) ** 2 + (e.mesh.position.z - p.z) ** 2 < 0.85 && p.invuln <= 0) {
-          p.hp -= 12;
+        if ((e.mesh.position.x - p.x) ** 2 + (e.mesh.position.z - p.z) ** 2 < (e.isBoss ? 1.8 : 0.85) && p.invuln <= 0) {
+          p.hp -= e.isBoss ? 20 : 12;
           p.invuln = 28;
           window.SFX.bad();
+          window.Juice.flash(host, 'rgba(244,63,94,0.28)');
           if (p.hp <= 0) { p.hp = 0; triggerGameOver(); return; }
+        }
+      }
+
+      // Magnet pickups
+      for (let i = pickups.length - 1; i >= 0; i--) {
+        const pk = pickups[i];
+        pk.mesh.rotation.y += 0.08;
+        if (Math.hypot(p.x - pk.mesh.position.x, p.z - pk.mesh.position.z) < 1.1) {
+          scene.remove(pk.mesh);
+          pickups.splice(i, 1);
+          magnetAllTimer = 90;
+          window.SFX.levelUp();
+          window.Juice.banner(host, '🧲 전체 보석 자석 발동!', '#7dd3fc');
         }
       }
 
@@ -354,11 +381,12 @@ window.MiniSurvivor3DGame = (() => {
         const dx = p.x - g.mesh.position.x;
         const dz = p.z - g.mesh.position.z;
         const d = Math.hypot(dx, dz);
-        if (d < p.magnet) {
-          g.mesh.position.x += (dx / Math.max(0.1, d)) * 0.28;
-          g.mesh.position.z += (dz / Math.max(0.1, d)) * 0.28;
+        if (magnetAllTimer > 0 || d < p.magnet) {
+          const pullSpd = magnetAllTimer > 0 ? 0.52 : 0.3;
+          g.mesh.position.x += (dx / Math.max(0.1, d)) * pullSpd;
+          g.mesh.position.z += (dz / Math.max(0.1, d)) * pullSpd;
         }
-        if (d < 0.75) {
+        if (d < 0.78) {
           p.xp += g.xp;
           scene.remove(g.mesh);
           gems.splice(i, 1);
@@ -381,6 +409,7 @@ window.MiniSurvivor3DGame = (() => {
       lvEl.textContent = `Lv.${p.level}`;
       killEl.textContent = `💀 ${kills}킬`;
       hpEl.textContent = `❤️ ${Math.ceil(p.hp)}/${p.maxHp}`;
+      xpFill.style.width = `${Math.min(100, (p.xp / p.nextXp) * 100)}%`;
     }
 
     function loop() {

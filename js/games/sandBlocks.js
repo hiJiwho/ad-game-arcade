@@ -1,16 +1,16 @@
-// Game 3: 모래 블록 (Sandtris — Cellular Automata Falling Sand Tetris)
+// Game 6: 모래 블록 PRO (Sandtris — Ghost Drop Guide, Sparkling Clear Particles, Combo Banners)
 window.SandBlocksGame = (() => {
   const COLS = 80;
   const ROWS = 128;
-  const SCALE = 4; // 320 x 512 canvas
-  const CELL_GRAIN = 8; // Each tetromino block is 8x8 sand grains
+  const SCALE = 4;
+  const CELL_GRAIN = 8;
 
   const PALETTE = [
     null,
-    ['#facc15', '#eab308', '#fde047'], // 1: Gold sand
-    ['#38bdf8', '#0ea5e9', '#7dd3fc'], // 2: Sky sand
-    ['#fb7185', '#f43f5e', '#fda4af'], // 3: Coral sand
-    ['#4ade80', '#22c55e', '#86efac']  // 4: Mint sand
+    ['#facc15', '#eab308', '#fde047'],
+    ['#38bdf8', '#0ea5e9', '#7dd3fc'],
+    ['#fb7185', '#f43f5e', '#fda4af'],
+    ['#4ade80', '#22c55e', '#86efac']
   ];
 
   const SHAPES = [
@@ -24,24 +24,19 @@ window.SandBlocksGame = (() => {
   ];
 
   function rotateMatrix(mat) {
-    const h = mat.length;
-    const w = mat[0].length;
+    const h = mat.length, w = mat[0].length;
     const res = Array.from({ length: w }, () => Array(h).fill(0));
-    for (let r = 0; r < h; r++) {
-      for (let c = 0; c < w; c++) {
-        res[c][h - 1 - r] = mat[r][c];
-      }
-    }
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) res[c][h - 1 - r] = mat[r][c];
     return res;
   }
 
   function create(container) {
     container.innerHTML = `
-      <div class="canvas-wrap">
+      <div class="canvas-wrap" id="sbWrap" style="position:relative;">
         <div class="hud-bar">
           <div class="hud-chip" id="sbScore" style="color:#fde047;">점수: 0</div>
           <div class="hud-chip" id="sbCombo">콤보: 0</div>
-          <div class="hud-chip" id="sbNext">다음 색: ●</div>
+          <div class="hud-chip" id="sbNext">다음: ●</div>
         </div>
         <canvas class="game-canvas" id="sbCanvas" width="${COLS * SCALE}" height="${ROWS * SCALE}"></canvas>
         <div class="ctrl-row">
@@ -53,22 +48,22 @@ window.SandBlocksGame = (() => {
       </div>
     `;
 
+    const wrapEl = container.querySelector('#sbWrap');
     const canvas = container.querySelector('#sbCanvas');
     const ctx = canvas.getContext('2d');
     const scoreEl = container.querySelector('#sbScore');
     const comboEl = container.querySelector('#sbCombo');
     const nextEl = container.querySelector('#sbNext');
 
-    // Grid stores color index (0 = empty, 1..4 = sand color)
     const grid = new Uint8Array(COLS * ROWS);
-    // Shade index (0..2) for realistic sparkling sand texture
     const shade = new Uint8Array(COLS * ROWS);
 
     let score = 0;
     let combo = 0;
-    let state = 'playing'; // playing | clearing | gameover
+    let state = 'playing';
     let clearMask = null;
     let clearFlash = 0;
+    let sparkles = [];
     let nextColor = 1 + Math.floor(Math.random() * 4);
     let piece = null;
     let frame = 0;
@@ -82,13 +77,10 @@ window.SandBlocksGame = (() => {
       const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
       const color = nextColor;
       nextColor = 1 + Math.floor(Math.random() * 4);
-      nextEl.innerHTML = `다음 색: <span style="color:${PALETTE[nextColor][0]};font-size:1.1rem;">●</span>`;
+      nextEl.innerHTML = `다음 색: <span style="color:${PALETTE[nextColor][0]};font-size:1.15rem;">●</span>`;
       const pw = shape[0].length * CELL_GRAIN;
-      const startX = Math.floor((COLS - pw) / 2);
-      piece = { shape, color, x: startX, y: 0 };
-      if (!canPlace(piece.shape, piece.x, piece.y)) {
-        triggerGameOver();
-      }
+      piece = { shape, color, x: Math.floor((COLS - pw) / 2), y: 0 };
+      if (!canPlace(piece.shape, piece.x, piece.y)) triggerGameOver();
     }
 
     function canPlace(shape, px, py) {
@@ -106,6 +98,14 @@ window.SandBlocksGame = (() => {
         }
       }
       return true;
+    }
+
+    function getGhostY() {
+      if (!piece) return 0;
+      let gy = piece.y;
+      while (canPlace(piece.shape, piece.x, gy + 2)) gy += 2;
+      while (canPlace(piece.shape, piece.x, gy + 1)) gy += 1;
+      return gy;
     }
 
     function solidifyPiece() {
@@ -131,7 +131,6 @@ window.SandBlocksGame = (() => {
     }
 
     function stepSandPhysics() {
-      let moved = false;
       for (let y = ROWS - 2; y >= 0; y--) {
         const leftToRight = (y + frame) % 2 === 0;
         for (let i = 0; i < COLS; i++) {
@@ -139,57 +138,40 @@ window.SandBlocksGame = (() => {
           const id = idx(x, y);
           const col = grid[id];
           if (col === 0) continue;
-
           const below = idx(x, y + 1);
           if (grid[below] === 0) {
-            grid[below] = col;
-            shade[below] = shade[id];
-            grid[id] = 0;
-            moved = true;
+            grid[below] = col; shade[below] = shade[id]; grid[id] = 0;
           } else {
             const dir = Math.random() < 0.5 ? -1 : 1;
-            const x1 = x + dir;
-            const x2 = x - dir;
+            const x1 = x + dir, x2 = x - dir;
             if (x1 >= 0 && x1 < COLS && grid[idx(x1, y + 1)] === 0) {
               const dst = idx(x1, y + 1);
-              grid[dst] = col;
-              shade[dst] = shade[id];
-              grid[id] = 0;
-              moved = true;
+              grid[dst] = col; shade[dst] = shade[id]; grid[id] = 0;
             } else if (x2 >= 0 && x2 < COLS && grid[idx(x2, y + 1)] === 0) {
               const dst = idx(x2, y + 1);
-              grid[dst] = col;
-              shade[dst] = shade[id];
-              grid[id] = 0;
-              moved = true;
+              grid[dst] = col; shade[dst] = shade[id]; grid[id] = 0;
             }
           }
         }
       }
-      return moved;
     }
 
     function checkSpanningClear() {
-      // BFS from all left-edge cells (x=0) for each color; if any component touches x=COLS-1, clear it!
       const visited = new Uint8Array(COLS * ROWS);
       const toClear = [];
-
       for (let y = 0; y < ROWS; y++) {
         const startId = idx(0, y);
         const col = grid[startId];
         if (col === 0 || visited[startId]) continue;
-
         const queue = [startId];
         visited[startId] = 1;
         let touchedRight = false;
         let head = 0;
-
         while (head < queue.length) {
           const cur = queue[head++];
           const cx = cur % COLS;
           const cy = (cur - cx) / COLS;
           if (cx === COLS - 1) touchedRight = true;
-
           const neighbors = [
             cx > 0 ? cur - 1 : -1,
             cx < COLS - 1 ? cur + 1 : -1,
@@ -203,10 +185,7 @@ window.SandBlocksGame = (() => {
             }
           }
         }
-
-        if (touchedRight) {
-          for (const cell of queue) toClear.push(cell);
-        }
+        if (touchedRight) for (const cell of queue) toClear.push(cell);
       }
 
       if (toClear.length > 0) {
@@ -219,7 +198,16 @@ window.SandBlocksGame = (() => {
         scoreEl.textContent = `점수: ${score.toLocaleString()}`;
         comboEl.textContent = `콤보: ${combo}🔥`;
         window.Arcade.updateScore('sandBlocks', score);
-        window.SFX.levelUp();
+        window.SFX.combo(combo + 1);
+        window.Juice.banner(wrapEl, `🏖️ 모래 폭파! +${pts.toLocaleString()}`, '#fde047');
+
+        // Spawn sparkling particles along cleared vein
+        for (let i = 0; i < toClear.length; i += Math.max(1, Math.floor(toClear.length / 36))) {
+          const c = toClear[i];
+          const cx = (c % COLS) * SCALE;
+          const cy = Math.floor(c / COLS) * SCALE;
+          sparkles.push({ x: cx, y: cy, vx: (Math.random() - 0.5) * 4, vy: -1 - Math.random() * 3, life: 28 });
+        }
         return true;
       }
       return false;
@@ -231,13 +219,7 @@ window.SandBlocksGame = (() => {
       window.Arcade.updateScore('sandBlocks', score);
       const ov = document.createElement('div');
       ov.className = 'stage-overlay';
-      ov.innerHTML = `
-        <div class="overlay-card">
-          <h3>🏖️ 모래가 꼭대기까지 찼습니다!</h3>
-          <p>최종 점수: <b>${score.toLocaleString()}점</b></p>
-          <button class="primary-btn" id="sbRetry">다시 플레이</button>
-        </div>
-      `;
+      ov.innerHTML = `<div class="overlay-card"><h3>🏖️ 모래가 꼭대기까지 찼습니다!</h3><p>최종 점수: <b>${score.toLocaleString()}점</b></p><button class="primary-btn" id="sbRetry">다시 플레이</button></div>`;
       container.appendChild(ov);
       ov.querySelector('#sbRetry').addEventListener('click', () => window.Arcade.openGame('sandBlocks'));
     }
@@ -250,30 +232,25 @@ window.SandBlocksGame = (() => {
     function rotateCurrent() {
       if (state !== 'playing' || !piece) return;
       const rot = rotateMatrix(piece.shape);
-      if (canPlace(rot, piece.x, piece.y)) {
-        piece.shape = rot;
-        window.SFX.shoot();
-      } else if (canPlace(rot, piece.x - CELL_GRAIN, piece.y)) {
-        piece.x -= CELL_GRAIN;
-        piece.shape = rot;
-        window.SFX.shoot();
-      } else if (canPlace(rot, piece.x + CELL_GRAIN, piece.y)) {
-        piece.x += CELL_GRAIN;
-        piece.shape = rot;
-        window.SFX.shoot();
-      }
+      if (canPlace(rot, piece.x, piece.y)) { piece.shape = rot; window.SFX.click(); }
+      else if (canPlace(rot, piece.x - CELL_GRAIN, piece.y)) { piece.x -= CELL_GRAIN; piece.shape = rot; window.SFX.click(); }
+      else if (canPlace(rot, piece.x + CELL_GRAIN, piece.y)) { piece.x += CELL_GRAIN; piece.shape = rot; window.SFX.click(); }
     }
 
     function hardDrop() {
       if (state !== 'playing' || !piece) return;
-      while (canPlace(piece.shape, piece.x, piece.y + 1)) piece.y++;
+      piece.y = getGhostY();
       solidifyPiece();
     }
 
     function update() {
       frame++;
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.x += s.vx; s.y += s.vy; s.vy += 0.14; s.life--;
+        if (s.life <= 0) sparkles.splice(i, 1);
+      }
       if (state === 'gameover') return;
-
       if (state === 'clearing') {
         clearFlash--;
         if (clearFlash <= 0 && clearMask) {
@@ -284,18 +261,10 @@ window.SandBlocksGame = (() => {
         return;
       }
 
-      // Run 2 sand physics ticks per frame for buttery-smooth flow
       stepSandPhysics();
       stepSandPhysics();
-
-      if (frame % 10 === 0) {
-        if (checkSpanningClear()) return;
-      }
-
-      if (!piece) {
-        spawnPiece();
-        return;
-      }
+      if (frame % 10 === 0 && checkSpanningClear()) return;
+      if (!piece) { spawnPiece(); return; }
 
       if (frame % 3 === 0) {
         if (keys.ArrowLeft || keys.a) movePiece(-2);
@@ -305,12 +274,8 @@ window.SandBlocksGame = (() => {
       const fallStep = (keys.ArrowDown || keys.s) ? 2 : 1;
       if (frame % 2 === 0) {
         for (let s = 0; s < fallStep; s++) {
-          if (canPlace(piece.shape, piece.x, piece.y + 1)) {
-            piece.y += 1;
-          } else {
-            solidifyPiece();
-            break;
-          }
+          if (canPlace(piece.shape, piece.x, piece.y + 1)) piece.y += 1;
+          else { solidifyPiece(); break; }
         }
       }
     }
@@ -318,12 +283,9 @@ window.SandBlocksGame = (() => {
     function draw() {
       ctx.fillStyle = '#0c1226';
       ctx.fillRect(0, 0, COLS * SCALE, ROWS * SCALE);
-
-      // Danger top line
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
       ctx.fillRect(0, CELL_GRAIN * 2 * SCALE, COLS * SCALE, 2);
 
-      // Draw settled sand
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           const id = idx(x, y);
@@ -334,18 +296,25 @@ window.SandBlocksGame = (() => {
         }
       }
 
-      // Flash clearing vein
       if (state === 'clearing' && clearMask) {
         ctx.fillStyle = clearFlash % 4 < 2 ? '#ffffff' : '#fde047';
         for (const c of clearMask) {
-          const cx = c % COLS;
-          const cy = (c - cx) / COLS;
-          ctx.fillRect(cx * SCALE, cy * SCALE, SCALE, SCALE);
+          ctx.fillRect((c % COLS) * SCALE, Math.floor(c / COLS) * SCALE, SCALE, SCALE);
         }
       }
 
-      // Draw active falling piece
       if (piece) {
+        const gy = getGhostY();
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = PALETTE[piece.color][0];
+        for (let r = 0; r < piece.shape.length; r++) {
+          for (let c = 0; c < piece.shape[0].length; c++) {
+            if (!piece.shape[r][c]) continue;
+            ctx.fillRect((piece.x + c * CELL_GRAIN) * SCALE, (gy + r * CELL_GRAIN) * SCALE, CELL_GRAIN * SCALE, CELL_GRAIN * SCALE);
+          }
+        }
+        ctx.globalAlpha = 1;
+
         const baseColor = PALETTE[piece.color][0];
         const hiColor = PALETTE[piece.color][2];
         for (let r = 0; r < piece.shape.length; r++) {
@@ -362,6 +331,15 @@ window.SandBlocksGame = (() => {
           }
         }
       }
+
+      for (const s of sparkles) {
+        ctx.globalAlpha = Math.max(0, s.life / 28);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
 
     function loop() {
