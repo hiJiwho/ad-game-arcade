@@ -11,7 +11,7 @@ window.BallzBreakerGame = (() => {
       <div class="canvas-wrap">
         <div class="hud-bar">
           <div class="hud-chip" id="bzStage">STAGE 1</div>
-          <div class="hud-chip" id="bzBalls" style="color:#7dd3fc;">⚪ 공: 1개</div>
+          <div class="hud-chip" id="bzBalls" style="color:#7dd3fc;">⚪ 공: 5개</div>
           <button class="small-btn" id="bzSpeed">⏩ 1x 속도</button>
           <button class="small-btn" id="bzRecall">⏬ 회수</button>
         </div>
@@ -26,7 +26,7 @@ window.BallzBreakerGame = (() => {
     const speedBtn = container.querySelector('#bzSpeed');
 
     let stage = 1;
-    let ballCount = 1;
+    let ballCount = 5;
     let speedMult = 1;
     let launchX = W / 2;
     const launchY = H - 22;
@@ -98,9 +98,9 @@ window.BallzBreakerGame = (() => {
       if (pendingShoot > 0) {
         shootTimer--;
         if (shootTimer <= 0) {
-          shootTimer = 4;
+          shootTimer = 2;
           pendingShoot--;
-          balls.push({ x: launchX, y: launchY, vx: Math.cos(shootAngle) * 8.4, vy: Math.sin(shootAngle) * 8.4 });
+          balls.push({ x: launchX, y: launchY, vx: Math.cos(shootAngle) * 10.6, vy: Math.sin(shootAngle) * 10.6 });
           if (pendingShoot % 4 === 0) window.SFX.shoot();
         }
       }

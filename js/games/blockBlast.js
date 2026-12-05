@@ -327,6 +327,11 @@ window.BlockBlastGame = (() => {
       });
     }
 
+    // Seed a fun half-filled starter pattern so players can score combos right away!
+    for (let c = 0; c < N; c++) {
+      if (c !== 3 && c !== 4) board[6][c] = COLORS[c % COLORS.length];
+      if (c < 5) board[7][c] = COLORS[(c + 2) % COLORS.length];
+    }
     refillTray();
     renderBoard();
 

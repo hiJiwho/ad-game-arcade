@@ -10,7 +10,7 @@ window.HelixJump3DGame = (() => {
     const W = 460;
     const H = 600;
     const SECTORS = 12;
-    const FLOOR_GAP = 3.2;
+    const FLOOR_GAP = 2.75;
 
     container.innerHTML = `
       <div class="canvas-wrap">
@@ -200,7 +200,7 @@ window.HelixJump3DGame = (() => {
       if (keys.ArrowRight || keys.d) rotY += 0.068;
       towerGroup.rotation.y = rotY;
 
-      ballVy -= 0.0185;
+      ballVy -= 0.027;
       ballY += ballVy;
 
       // Squash & stretch recovery
@@ -234,7 +234,7 @@ window.HelixJump3DGame = (() => {
               currentFloor++;
               score += 60;
               streak = 0;
-              ballVy = 0.34;
+              ballVy = 0.42;
               ball.scale.set(1.35, 0.65, 1.35);
               window.SFX.smash();
               window.Juice.banner(host, '🔥 파이어볼 스매시!', '#fb923c');
@@ -247,7 +247,7 @@ window.HelixJump3DGame = (() => {
               return;
             } else {
               ballY = surfaceY;
-              ballVy = 0.335;
+              ballVy = 0.41;
               ball.scale.set(1.3, 0.72, 1.3);
               streak = 0;
               window.SFX.hit();

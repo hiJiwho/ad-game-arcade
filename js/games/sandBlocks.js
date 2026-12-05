@@ -64,7 +64,7 @@ window.SandBlocksGame = (() => {
     let clearMask = null;
     let clearFlash = 0;
     let sparkles = [];
-    let nextColor = 1 + Math.floor(Math.random() * 4);
+    let nextColor = 1 + Math.floor(Math.random() * (score >= 3000 ? 4 : 3));
     let piece = null;
     let frame = 0;
     let destroyed = false;
@@ -76,7 +76,7 @@ window.SandBlocksGame = (() => {
     function spawnPiece() {
       const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
       const color = nextColor;
-      nextColor = 1 + Math.floor(Math.random() * 4);
+      nextColor = 1 + Math.floor(Math.random() * (score >= 3000 ? 4 : 3));
       nextEl.innerHTML = `다음 색: <span style="color:${PALETTE[nextColor][0]};font-size:1.15rem;">●</span>`;
       const pw = shape[0].length * CELL_GRAIN;
       piece = { shape, color, x: Math.floor((COLS - pw) / 2), y: 0 };
@@ -271,8 +271,8 @@ window.SandBlocksGame = (() => {
         if (keys.ArrowRight || keys.d) movePiece(2);
       }
 
-      const fallStep = (keys.ArrowDown || keys.s) ? 2 : 1;
-      if (frame % 2 === 0) {
+      const fallStep = (keys.ArrowDown || keys.s) ? 3 : 1;
+      if (frame % 1 === 0) {
         for (let s = 0; s < fallStep; s++) {
           if (canPlace(piece.shape, piece.x, piece.y + 1)) piece.y += 1;
           else { solidifyPiece(); break; }

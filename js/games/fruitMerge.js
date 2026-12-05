@@ -58,7 +58,7 @@ window.FruitMergeGame = (() => {
       curTier = nextTier;
       nextTier = pickDropTier();
       updateNextLabel();
-      dropCd = 20;
+      dropCd = 11;
       window.SFX.shoot();
     }
 
@@ -89,7 +89,7 @@ window.FruitMergeGame = (() => {
 
       for (const f of fruits) {
         f.age++;
-        f.vy += 0.36;
+        f.vy += 0.48;
         f.x += f.vx; f.y += f.vy; f.vx *= 0.99;
         if (f.pop > 1) f.pop = Math.max(1, f.pop - 0.04);
         if (f.x - f.r < 6) { f.x = 6 + f.r; f.vx *= -0.35; }
